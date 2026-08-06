@@ -1,0 +1,15 @@
+INVOICE #INV-8842
+Northgate Supply Co.
+Date: 2026-03-14
+
+Description                Amount
+------------------------------------
+Widget assembly, x200      $840.00
+Rush shipping fee          $ 65.00
+Restocking adjustment      $-20.00
+------------------------------------
+TOTAL DUE:                 $900.00
+
+Note: total reflects a manual adjustment applied after line items were
+tallied. Please contact billing@northgatesupply.example if this doesn't
+match your records.
