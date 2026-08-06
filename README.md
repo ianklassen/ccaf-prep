@@ -1,6 +1,6 @@
-# CCAR-F Prep
+# CCAF Prep
 
-Personal practice repo for the **Claude Certified Architect – Foundations** exam (CCAR-F).
+Personal practice repo for the **Claude Certified Architect – Foundations** exam (CCAF).
 60 items, 120 minutes, 4 of 6 scenarios drawn at random, pass = 720/1000.
 
 Two things live here:
