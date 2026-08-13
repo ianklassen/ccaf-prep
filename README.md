@@ -3,8 +3,9 @@
 Personal practice repo for the **Claude Certified Architect – Foundations**
 exam. The exam code is **CCAR-F**.
 
+To run the test: https://ianklassen.github.io/ccar-f-prep/
+
 Built against the official Exam Guide, v1.0, effective July 2026.
-Not affiliated with or endorsed by Anthropic — a personal study aid.
 
 ## Exam at a glance
 
