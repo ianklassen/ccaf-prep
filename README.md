@@ -1,17 +1,28 @@
-# CCAF Prep
+# CCAR-F Prep
 
-Personal practice repo for the **Claude Certified Architect – Foundations** exam (CCAF).
-60 items, 120 minutes, 4 of 6 scenarios drawn at random, pass = 720/1000.
+Personal practice repo for the **Claude Certified Architect – Foundations**
+exam. The exam code is **CCAR-F**.
 
-Two things live here:
+Built against the official Exam Guide, v1.0, effective July 2026.
+Not affiliated with or endorsed by Anthropic — a personal study aid.
 
-1. **[`exercises/`](exercises/)** — the four hands-on build exercises from the official exam guide,
-   scaffolded with starter code, TODOs, and a checklist mapping each step back to the task
-   statements it reinforces.
-2. **[`docs/`](docs/)** — a self-contained practice quiz, deployed via GitHub Pages, covering all
-   five domains with immediate feedback and a timed full-exam mode.
+## Exam at a glance
 
-## Domain weights
+| | |
+|---|---|
+| Exam code | CCAR-F |
+| Items | 60 — multiple-choice and multiple-response; each item states how many to select |
+| Structure | 4 scenarios drawn from a bank of 6 |
+| Time | 120 minutes |
+| Passing score | 720 scaled, on a 100–1,000 scale |
+| Fee | $125 USD |
+| Validity | 12 months, then a free non-proctored renewal assessment |
+| Delivery | Proctored, via Pearson VUE (online or test centre) |
+
+Eligibility is gated to people at organisations in the Claude Partner Network;
+registration runs through the Anthropic Partner Academy.
+
+### Domain weights
 
 | # | Domain | Weight |
 |---|---|---|
@@ -21,51 +32,151 @@ Two things live here:
 | 4 | Prompt Engineering & Structured Output | 20% |
 | 5 | Context Management & Reliability | 15% |
 
-## Exercises
+### The six scenarios
 
-| # | Exercise | Domains reinforced |
+Four are drawn at random on exam day.
+
+| | Scenario | Primary domains |
 |---|---|---|
-| 1 | [Multi-Tool Agent with Escalation Logic](exercises/01-multi-tool-agent/) | 1, 2, 5 |
-| 2 | [Claude Code Team Workflow](exercises/02-claude-code-workflow/) | 3, 2 |
-| 3 | [Structured Data Extraction Pipeline](exercises/03-structured-extraction/) | 4, 5 |
-| 4 | [Multi-Agent Research Pipeline](exercises/04-multi-agent-research/) | 1, 2, 5 |
+| S1 | Customer Support Resolution Agent | 1, 2, 5 |
+| S2 | Code Generation with Claude Code | 3, 5 |
+| S3 | Multi-Agent Research System | 1, 2, 5 |
+| S4 | Developer Productivity with Claude | 2, 3, 1 |
+| S5 | Claude Code for Continuous Integration | 3, 4 |
+| S6 | Structured Data Extraction | 4, 5 |
 
-Each exercise folder has its own README with the objective, steps, and a self-check list.
-None of these require a working backend — the point is to practice the *architectural decisions*
-(tool boundaries, error structure, enforcement vs. prompting, context passing), not to ship
-production code.
+## What's here
 
-## Quiz app
+### [`drills/`](drills/) — implementation practice, graded offline
 
-Open [`docs/index.html`](docs/index.html) locally, or visit the GitHub Pages URL once this repo
-is published (`https://<username>.github.io/ccar-f-prep/`).
-
-- Filter practice by domain, or run a mixed session
-- Immediate explanation after each answer
-- Timed full-exam mode: 60 questions, 120-minute countdown, 4-of-6 scenario mix
-- Scores and per-question history are saved locally in your browser (`localStorage`) —
-  nothing leaves your machine
-
-## Publishing this to GitHub Pages
+151 tests across nine code drills plus a set of written decision drills. Every
+one of the exam's 30 task statements maps to something here; 16 are fully
+machine-graded and 2 more partly so. The coverage table is in
+[`drills/README.md`](drills/README.md).
 
 ```bash
-cd ccar-f-prep
-git init
-git add .
-git commit -m "Initial CCAR-F practice repo"
-git branch -M main
-git remote add origin https://github.com/<your-username>/ccar-f-prep.git
-git push -u origin main
+pip install -r drills/requirements.txt
+cd drills && pytest -q
 ```
 
-Then in the repo's **Settings → Pages**, set the source to **Deploy from a branch**,
-branch `main`, folder `/docs`. GitHub Pages will build the quiz at
-`https://<your-username>.github.io/ccar-f-prep/`.
+Each drill starts as `NotImplementedError` with the requirements in the
+docstring — all tests failing on a fresh checkout is the starting line, not a
+problem. No API key needed. Two mock harnesses carry the load: one scripts
+model turns so tests can assert on `stop_reason` handling, the other scripts
+subagents so tests can assert on orchestration — how many turns the spawns took,
+which scopes each agent got, what was actually in the synthesis prompt. Because
+a mocked subagent only ever sees its prompt string, a coordinator that forgets
+to pass findings forward fails on the output, not on a style check. The Claude
+Code config drill is graded by a linter that reads back a `.claude/` tree you
+build by hand.
 
-(Following the single-file `docs/index.html` convention rather than a GitHub Actions build step,
-since that path has been reliable for other Pages deployments.)
+### [`docs/`](docs/) — practice quiz
+
+104 original scenario-based questions, every one tagged to a domain, a
+scenario, and a specific task statement.
+
+- **Practice mode** — filter by domain or scenario, immediate explanation
+- **Full exam mode** — 4 scenarios drawn from 6, 60 items apportioned to the
+  published weights (16/11/12/12/9), 120-minute countdown, no feedback until
+  you finish
+- Results break down **by task statement**, so a session tells you which of the
+  30 objectives to go back to rather than just a percentage
+- History is kept in `localStorage`; the exam draw prefers objectives you've
+  scored worst on
+
+Open [`docs/index.html`](docs/index.html) locally, or publish it — see below.
+
+> On scoring: the app reports raw percent correct. The real exam reports a
+> scaled score equated across forms, so percent is not convertible to a scaled
+> score. Treat it as a signal, not a prediction.
+
+### [`exercises/`](exercises/) — the guide's four suggested projects
+
+Open-ended build exercises, scaffolded with starter code and TODOs. Broader
+than the drills and not self-grading.
+
+## Editing the question bank
+
+Questions live in [`data/`](data/) as JSON, one file per scenario, and are
+compiled into the single-file quiz app:
+
+```bash
+python3 tools/build.py
+```
+
+The build validates every question against [`data/blueprint.json`](data/blueprint.json)
+before writing — unknown domain, task statement mismatched to its domain, wrong
+answer count for a multi-response item, or an objective with no coverage all
+fail the build rather than shipping quietly. It also prints the current domain
+distribution against the blueprint.
+
+To add a question, append to the relevant `data/questions_s*.json` and rebuild.
+
+```json
+{
+  "id": "s1-15", "scenario": "S1", "domain": "D1", "task": "1.4", "select": 1,
+  "text": "...",
+  "options": ["...", "...", "...", "..."],
+  "correct": [0],
+  "explanation": "Why the right answer is right, and why each plausible distractor isn't."
+}
+```
+
+`select` is how many responses the item asks for; `correct` holds that many
+zero-based indices.
+
+### On the scenario draw
+
+No 4-of-6 scenario subset can supply 60 items at the blueprint weights on its
+own — Domain 4 only appears as a primary domain in S5 and S6, so drawing S1–S4
+would yield zero D4 items against a 20% target. The app resolves this by
+treating domain weighting as authoritative, since that is what the score
+depends on: it prefers items from the four drawn scenarios and backfills from
+the rest of the bank when a domain runs short, then tells you how many items
+were backfilled. Typically 2–12 of the 60.
+
+## Publishing to GitHub Pages
+
+Settings → Pages → Deploy from a branch → `main`, folder `/docs`. The quiz is a
+single self-contained file, so no Actions build step is needed.
+
+## Applying this to an existing clone
+
+`apply.sh` does the mechanical parts — branch, file sync, the filename fix — and
+verifies the result. It never commits, pushes, rewrites history, or changes
+GitHub settings; those are printed for you to run.
+
+Extract the bundle somewhere **outside** your clone — `~/Downloads` is fine.
+The two directory names differ by one letter (`ccar-f-prep` is this bundle,
+`ccaf-prep` is your clone), so keep them apart rather than nested.
+
+```bash
+cd ~/Downloads && unzip ccar-f-prep.zip && cd ccar-f-prep
+chmod +x apply.sh
+./apply.sh --target ~/code/ccaf-prep --dry-run   # see the plan
+./apply.sh --target ~/code/ccaf-prep             # apply it
+```
+
+Safe to re-run. It refuses on a dirty working tree, works on a branch rather
+than `main`, and preserves any drill module you've started implementing plus
+anything you've built in `drills/d3_config/workspace/` — re-running to pick up
+new questions won't cost you your work. `--reset-drills` discards it
+deliberately if that's what you want.
+
+## Renaming the repo
+
+The repo is currently `ccaf-prep`; the exam code is `CCAR-F`.
+
+```bash
+gh repo rename ccar-f-prep
+git remote set-url origin https://github.com/ianklassen/ccar-f-prep.git
+```
+
+GitHub redirects the old URL, so existing clones and links keep working.
 
 ## Source material
 
-The exercises and quiz are built from the official CCAR-F exam guide (v1.0, effective July 2026).
-Not affiliated with or endorsed by Anthropic — a personal study aid only.
+Built from the official CCAR-F Exam Guide, v1.0. The questions in `data/` are
+original: written against the guide's published task statements, not copied
+from it. The guide's own sample questions are Anthropic's copyrighted content
+and are deliberately not reproduced here.

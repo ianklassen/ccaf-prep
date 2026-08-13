@@ -1,877 +1,491 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CCAR-F Practice Quiz</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F Practice</title>
 <style>
-  :root{
-    --paper:#f7f5f0;
-    --ink:#1c2430;
-    --ink-soft:#5a6472;
-    --rule:#c7cdd6;
-    --navy:#1e3a5f;
-    --navy-deep:#12253c;
-    --gold:#a9822f;
-    --good:#3f7a52;
-    --good-bg:#eaf3ec;
-    --bad:#a3382b;
-    --bad-bg:#f7ebe9;
-    --card:#ffffff;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
-    padding-bottom:60px;
-  }
-  .letterhead{
-    border-bottom:3px solid var(--navy);
-    padding:26px 40px 16px 40px;
-    background:var(--card);
-  }
-  .kicker{
-    text-transform:uppercase;
-    letter-spacing:.14em;
-    font-size:11px;
-    color:var(--navy);
-    font-weight:700;
-  }
-  h1{margin:6px 0 4px 0; font-size:26px; color:var(--navy-deep); letter-spacing:-0.01em;}
-  .sub{color:var(--ink-soft); font-size:13.5px; margin:0;}
-  .wrap{max-width:760px; margin:0 auto; padding:0 40px;}
+:root{
+  --bg:#12100e; --panel:#1a1815; --panel2:#211e1a; --line:#332e28;
+  --ink:#f0ece6; --mute:#a29a8f; --faint:#6e665c;
+  --accent:#d97757; --ok:#6a9a6a; --bad:#c05f5f; --warn:#c2954a;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-size:16px;margin:26px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin:0 0 22px}
+.sub b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.hidden{display:none !important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 
-  .panel{
-    margin-top:26px;
-    background:var(--card);
-    border:1px solid var(--rule);
-    border-radius:8px;
-    padding:20px 22px;
-  }
-  .section-title{
-    font-size:11px;
-    text-transform:uppercase;
-    letter-spacing:.12em;
-    color:var(--navy);
-    font-weight:700;
-    margin-bottom:12px;
-  }
-  .chips{display:flex; flex-wrap:wrap; gap:8px;}
-  .chip{
-    border:1px solid var(--rule);
-    background:#fff;
-    border-radius:20px;
-    padding:6px 14px;
-    font-size:13px;
-    cursor:pointer;
-    color:var(--ink-soft);
-  }
-  .chip.active{background:var(--navy); border-color:var(--navy); color:#fff;}
-  .chip .n{opacity:.7; font-size:11px;}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--mute);
+  padding:6px 11px;border-radius:99px;font-size:13px;cursor:pointer;user-select:none;
+  transition:.12s}
+.chip:hover{border-color:var(--faint);color:var(--ink)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#1a1005;font-weight:600}
+.chip .n{opacity:.65;font-size:11.5px;margin-left:3px}
 
-  .mode-row{display:flex; gap:10px; margin-top:16px;}
-  .mode-btn{
-    flex:1;
-    border:1px solid var(--rule);
-    background:#fff;
-    border-radius:6px;
-    padding:12px;
-    cursor:pointer;
-    text-align:left;
-    font-size:13.5px;
-  }
-  .mode-btn strong{display:block; font-size:14px; color:var(--navy-deep); margin-bottom:2px;}
-  .mode-btn.selected{border-color:var(--navy); background:#f4f7fa;}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel2);border:0;color:var(--mute);padding:9px 16px;
+  font-size:13.5px;cursor:pointer;font-family:inherit}
+.seg button.selected{background:var(--accent);color:#1a1005;font-weight:600}
 
-  .start-btn{
-    margin-top:16px;
-    width:100%;
-    background:var(--navy);
-    color:#fff;
-    border:none;
-    border-radius:6px;
-    padding:13px;
-    font-size:14.5px;
-    font-weight:600;
-    cursor:pointer;
-  }
-  .start-btn:hover{background:var(--navy-deep);}
+button.primary{background:var(--accent);color:#1a1005;border:0;border-radius:8px;
+  padding:11px 22px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+button.primary:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);
+  border-radius:8px;padding:9px 16px;font-size:13.5px;cursor:pointer;font-family:inherit}
+button.ghost:hover{color:var(--ink);border-color:var(--faint)}
 
-  .stats-row{display:flex; gap:10px; margin-top:16px;}
-  .stat{flex:1; background:#fbfaf7; border:1px solid var(--rule); border-radius:6px; padding:10px 12px; text-align:center;}
-  .stat .num{font-size:20px; font-weight:700; color:var(--navy);}
-  .stat .lbl{font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em;}
+.meta{color:var(--faint);font-size:12px;letter-spacing:.02em}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);
+  color:var(--mute);font-size:11px;padding:2px 8px;border-radius:5px;margin-right:5px}
+.timer{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--mute)}
+.timer.low{color:var(--bad);font-weight:600}
 
-  /* quiz view */
-  .quiz-header{
-    display:flex; justify-content:space-between; align-items:center;
-    margin-top:18px; font-size:13px; color:var(--ink-soft);
-  }
-  .timer{
-    font-weight:700; color:var(--navy);
-    font-variant-numeric: tabular-nums;
-  }
-  .timer.low{color:var(--bad);}
-  .progress-track{height:6px; background:#e4e0d6; border-radius:3px; overflow:hidden; margin-top:8px;}
-  .progress-fill{height:100%; background:linear-gradient(90deg,var(--navy),var(--gold)); width:0%; transition:width .25s ease;}
+.scen{background:var(--panel2);border-left:2px solid var(--accent);
+  padding:11px 14px;border-radius:0 8px 8px 0;margin-bottom:16px}
+.scen .t{font-size:13px;font-weight:600;margin-bottom:3px}
+.scen .b{font-size:12.5px;color:var(--mute);line-height:1.5}
 
-  .qcard{margin-top:18px; background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:24px;}
-  .qmeta{display:flex; gap:8px; margin-bottom:12px;}
-  .domain-tag{
-    font-size:10.5px; font-weight:700; letter-spacing:.02em; color:var(--navy);
-    background:#eef2f7; border-radius:3px; padding:2px 7px;
-  }
-  .qtext{font-size:15.5px; line-height:1.55; margin-bottom:18px;}
-  .options{display:flex; flex-direction:column; gap:9px;}
-  .option{
-    border:1px solid var(--rule); border-radius:6px; padding:12px 14px;
-    font-size:14px; line-height:1.5; cursor:pointer; background:#fff;
-  }
-  .option:hover{border-color:var(--navy);}
-  .option.selected{border-color:var(--navy); background:#f4f7fa;}
-  .option.correct{border-color:var(--good); background:var(--good-bg);}
-  .option.incorrect{border-color:var(--bad); background:var(--bad-bg);}
-  .option .letter{font-weight:700; margin-right:8px; color:var(--navy);}
+.qtext{font-size:16px;line-height:1.6;margin:14px 0 16px}
+.selnote{font-size:12.5px;color:var(--warn);margin-bottom:10px;font-weight:500}
+.option{border:1px solid var(--line);background:var(--panel2);border-radius:8px;
+  padding:12px 14px;margin-bottom:8px;cursor:pointer;display:flex;gap:11px;
+  align-items:flex-start;font-size:14.5px;line-height:1.5;transition:.12s}
+.option:hover{border-color:var(--faint)}
+.option .letter{flex:0 0 21px;height:21px;border:1px solid var(--faint);border-radius:5px;
+  display:grid;place-items:center;font-size:11.5px;color:var(--mute);margin-top:1px}
+.option.picked{border-color:var(--accent)}
+.option.picked .letter{background:var(--accent);border-color:var(--accent);color:#1a1005;font-weight:700}
+.option.locked{cursor:default}
+.option.correct{border-color:var(--ok);background:rgba(106,154,106,.09)}
+.option.correct .letter{background:var(--ok);border-color:var(--ok);color:#0d160d;font-weight:700}
+.option.incorrect{border-color:var(--bad);background:rgba(192,95,95,.09)}
+.option.incorrect .letter{background:var(--bad);border-color:var(--bad);color:#180c0c;font-weight:700}
 
-  .explanation{
-    margin-top:16px; padding:14px 16px; background:#fbfaf7; border-left:3px solid var(--navy);
-    border-radius:4px; font-size:13.5px; line-height:1.6; color:var(--ink);
-    display:none;
-  }
-  .explanation.show{display:block;}
-  .explanation .verdict{font-weight:700; margin-bottom:4px;}
-  .verdict.correct-verdict{color:var(--good);}
-  .verdict.incorrect-verdict{color:var(--bad);}
+.explain{margin-top:14px;padding:13px 15px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.6}
+.verdict{font-weight:600;margin-bottom:6px;font-size:13.5px}
+.v-ok{color:var(--ok)} .v-bad{color:var(--bad)}
+.explain .obj{margin-top:9px;font-size:12px;color:var(--faint)}
 
-  .nav-row{display:flex; justify-content:space-between; margin-top:18px; gap:10px;}
-  .nav-btn{
-    border:1px solid var(--rule); background:#fff; border-radius:6px;
-    padding:11px 20px; font-size:13.5px; cursor:pointer; color:var(--ink);
-  }
-  .nav-btn.primary{background:var(--navy); color:#fff; border-color:var(--navy);}
-  .nav-btn:disabled{opacity:.4; cursor:default;}
+.bar{height:3px;background:var(--panel2);border-radius:2px;overflow:hidden;margin:14px 0 0}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .2s}
 
-  /* summary */
-  .summary-score{
-    text-align:center; padding:20px 0;
-  }
-  .summary-score .big{font-size:44px; font-weight:700; color:var(--navy-deep);}
-  .summary-score .of{font-size:14px; color:var(--ink-soft);}
-  .domain-breakdown{margin-top:10px;}
-  .domain-row{
-    display:flex; justify-content:space-between; align-items:center;
-    padding:8px 0; border-bottom:1px solid #ece9e2; font-size:13.5px;
-  }
-  .domain-row .bar-track{flex:1; height:6px; background:#e4e0d6; border-radius:3px; margin:0 12px; overflow:hidden;}
-  .domain-row .bar-fill{height:100%; background:var(--navy);}
-
-  .hidden{display:none !important;}
-
-  @media (max-width:600px){
-    .wrap, .letterhead{padding-left:18px; padding-right:18px;}
-    .mode-row{flex-direction:column;}
-  }
+.score{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.score small{font-size:15px;color:var(--mute);font-weight:400;letter-spacing:0}
+.dgrid{display:grid;gap:9px;margin-top:6px}
+.drow{display:grid;grid-template-columns:1fr 52px;gap:11px;align-items:center;font-size:13.5px}
+.dname{color:var(--mute)}
+.dname b{color:var(--ink);font-weight:500}
+.dbar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:5px}
+.dbar>i{display:block;height:100%;border-radius:3px}
+.dpct{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.weak{font-size:13.5px;line-height:1.7}
+.weak li{margin-bottom:3px}
+.weak code{background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:12px;color:var(--accent)}
+.note{font-size:12.5px;color:var(--faint);line-height:1.6;margin-top:12px}
+a{color:var(--accent)}
 </style>
 </head>
 <body>
-
-<div class="letterhead">
-  <div class="kicker">CCAR-F Practice</div>
-  <h1>Claude Certified Architect &ndash; Foundations Quiz</h1>
-  <p class="sub">29 practice items across all 5 domains &middot; scored locally in your browser</p>
-</div>
-
 <div class="wrap">
 
-  <!-- SETUP VIEW -->
-  <div id="setupView">
-    <div class="panel">
-      <div class="section-title">Filter by domain</div>
-      <div class="chips" id="domainChips"></div>
+<!-- SETUP -->
+<div id="setupView">
+  <h1>CCAR-F Practice</h1>
+  <p class="sub">Claude Certified Architect – Foundations · <b id="qCount"></b> items ·
+     blueprint v<span id="gv"></span></p>
+
+  <div class="card">
+    <div class="spread" style="margin-bottom:14px">
+      <div class="seg">
+        <button id="modePractice" class="selected">Practice</button>
+        <button id="modeExam">Full exam</button>
+      </div>
+      <span class="meta" id="modeHint"></span>
     </div>
 
-    <div class="panel">
-      <div class="section-title">Session type</div>
-      <div class="mode-row">
-        <div class="mode-btn selected" id="modePractice">
-          <strong>Practice</strong>
-          Immediate feedback and explanation after each answer. Untimed.
-        </div>
-        <div class="mode-btn" id="modeTimed">
-          <strong>Timed exam</strong>
-          No feedback until the end. 120-minute countdown. Summary with domain breakdown.
-        </div>
-      </div>
-      <button class="start-btn" id="startBtn">Start session</button>
+    <div id="filters">
+      <h2 style="margin-top:6px">Domains</h2>
+      <div class="row" id="domainChips"></div>
+      <h2>Scenarios</h2>
+      <div class="row" id="scenarioChips"></div>
     </div>
 
-    <div class="panel">
-      <div class="section-title">Your history</div>
-      <div class="stats-row">
-        <div class="stat"><div class="num" id="statAttempted">0</div><div class="lbl">Questions seen</div></div>
-        <div class="stat"><div class="num" id="statAccuracy">&mdash;</div><div class="lbl">Accuracy</div></div>
-        <div class="stat"><div class="num" id="statSessions">0</div><div class="lbl">Sessions run</div></div>
-      </div>
+    <div id="examBlurb" class="hidden">
+      <p class="note" style="margin-top:0">
+        4 scenarios drawn at random from 6, 60 items weighted to the published blueprint
+        (27/18/20/20/15), 120-minute countdown, no feedback until you finish.
+      </p>
+    </div>
+
+    <div class="row" style="margin-top:18px">
+      <button class="primary" id="startBtn">Start</button>
+      <button class="ghost" id="resetBtn">Clear history</button>
     </div>
   </div>
 
-  <!-- QUIZ VIEW -->
-  <div id="quizView" class="hidden">
-    <div class="quiz-header">
-      <span id="qCounter">Question 1 of 12</span>
-      <span class="timer" id="timerDisplay"></span>
-    </div>
-    <div class="progress-track"><div class="progress-fill" id="quizProgress"></div></div>
+  <div class="card" id="historyCard">
+    <h2 style="margin-top:0">Weakest objectives</h2>
+    <div id="historyBody"></div>
+  </div>
+</div>
 
-    <div class="qcard">
-      <div class="qmeta"><span class="domain-tag" id="qDomainTag">D1</span></div>
-      <div class="qtext" id="qText"></div>
-      <div class="options" id="qOptions"></div>
-      <div class="explanation" id="qExplanation">
-        <div class="verdict" id="qVerdict"></div>
-        <div id="qExplanationText"></div>
+<!-- QUIZ -->
+<div id="quizView" class="hidden">
+  <div class="spread">
+    <span class="meta" id="progressLabel"></span>
+    <span class="timer" id="timerDisplay"></span>
+  </div>
+  <div class="bar"><i id="progressBar" style="width:0%"></i></div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="scen" id="scenBox"><div class="t" id="scenTitle"></div><div class="b" id="scenBody"></div></div>
+    <div>
+      <span class="tag" id="tagDomain"></span><span class="tag" id="tagTask"></span>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <div class="selnote hidden" id="selNote"></div>
+    <div id="qOptions"></div>
+    <div class="explain hidden" id="qExplain">
+      <div class="verdict" id="qVerdict"></div>
+      <div id="qExplainText"></div>
+      <div class="obj" id="qObj"></div>
+    </div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <button class="ghost" id="quitBtn">End session</button>
+      <div class="row">
+        <button class="ghost hidden" id="submitBtn">Submit</button>
+        <button class="primary" id="nextBtn" disabled>Next</button>
       </div>
     </div>
+  </div>
+</div>
 
-    <div class="nav-row">
-      <button class="nav-btn" id="quitBtn">End session</button>
-      <button class="nav-btn primary" id="nextBtn" disabled>Next</button>
-    </div>
+<!-- SUMMARY -->
+<div id="summaryView" class="hidden">
+  <h1>Session results</h1>
+  <div class="card">
+    <div class="score" id="finalScore"></div>
+    <div class="note" id="scoreNote" style="margin-top:8px"></div>
   </div>
 
-  <!-- SUMMARY VIEW -->
-  <div id="summaryView" class="hidden">
-    <div class="panel">
-      <div class="section-title">Session complete</div>
-      <div class="summary-score">
-        <div class="big" id="summaryScore">0%</div>
-        <div class="of" id="summaryOf">0 of 0 correct</div>
-      </div>
-      <div class="domain-breakdown" id="domainBreakdown"></div>
-    </div>
-    <button class="start-btn" id="backToSetupBtn">Back to setup</button>
+  <div class="card">
+    <h2 style="margin-top:0">By domain</h2>
+    <div class="dgrid" id="domainBreakdown"></div>
+    <div class="note" id="backfillNote"></div>
   </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Objectives to review</h2>
+    <div class="weak" id="weakList"></div>
+  </div>
+
+  <button class="primary" id="againBtn">Back to setup</button>
+</div>
 
 </div>
 
 <script>
-// ---------------------------------------------------------------------
-// Question bank
-// ---------------------------------------------------------------------
-const DOMAINS = {
-  D1: "Agentic Architecture & Orchestration",
-  D2: "Tool Design & MCP Integration",
-  D3: "Claude Code Configuration & Workflows",
-  D4: "Prompt Engineering & Structured Output",
-  D5: "Context Management & Reliability",
+/* ---- injected data ---- */
+const BP = {"exam":{"code":"CCAR-F","name":"Claude Certified Architect \u2013 Foundations","guide_version":"1.0","effective":"July 2026","items":60,"minutes":120,"scenarios_drawn":4,"scenarios_total":6,"pass_scaled":720,"scale":[100,1000],"validity_months":12},"domains":{"D1":{"name":"Agentic Architecture & Orchestration","weight":27},"D2":{"name":"Tool Design & MCP Integration","weight":18},"D3":{"name":"Claude Code Configuration & Workflows","weight":20},"D4":{"name":"Prompt Engineering & Structured Output","weight":20},"D5":{"name":"Context Management & Reliability","weight":15}},"scenarios":{"S1":{"name":"Customer Support Resolution Agent","blurb":"Agent SDK support agent over MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). Target 80%+ first-contact resolution.","domains":["D1","D2","D5"]},"S2":{"name":"Code Generation with Claude Code","blurb":"Team uses Claude Code for generation, refactoring, debugging, docs. Slash commands, CLAUDE.md, plan mode vs direct execution.","domains":["D3","D5","D1"]},"S3":{"name":"Multi-Agent Research System","blurb":"Coordinator delegates to search / document-analysis / synthesis / report subagents. Produces cited reports.","domains":["D1","D2","D5"]},"S4":{"name":"Developer Productivity with Claude","blurb":"Agent helps engineers explore unfamiliar codebases and automate repetitive tasks. Built-in tools (Read, Write, Bash, Grep, Glob) plus MCP servers.","domains":["D2","D3","D1"]},"S5":{"name":"Claude Code for Continuous Integration","blurb":"Claude Code in CI/CD: automated review, test generation, PR feedback. Actionable output, minimal false positives.","domains":["D3","D4"]},"S6":{"name":"Structured Data Extraction","blurb":"Extraction from unstructured documents, JSON-schema validated, high accuracy, graceful edge-case handling.","domains":["D4","D5"]}},"tasks":{"1.1":{"domain":"D1","label":"Agentic loops: stop_reason control flow"},"1.2":{"domain":"D1","label":"Coordinator\u2013subagent orchestration (hub-and-spoke)"},"1.3":{"domain":"D1","label":"Subagent invocation, context passing, spawning"},"1.4":{"domain":"D1","label":"Multi-step workflows: enforcement and handoff"},"1.5":{"domain":"D1","label":"Hooks for interception and normalization"},"1.6":{"domain":"D1","label":"Task decomposition strategies"},"1.7":{"domain":"D1","label":"Session state, resumption, forking"},"2.1":{"domain":"D2","label":"Tool interfaces: descriptions and boundaries"},"2.2":{"domain":"D2","label":"Structured error responses for MCP tools"},"2.3":{"domain":"D2","label":"Tool distribution and tool_choice"},"2.4":{"domain":"D2","label":"MCP server integration and scoping"},"2.5":{"domain":"D2","label":"Built-in tool selection (Read/Write/Edit/Bash/Grep/Glob)"},"3.1":{"domain":"D3","label":"CLAUDE.md hierarchy, scoping, modularity"},"3.2":{"domain":"D3","label":"Custom slash commands and skills"},"3.3":{"domain":"D3","label":"Path-specific rules and conditional loading"},"3.4":{"domain":"D3","label":"Plan mode vs direct execution"},"3.5":{"domain":"D3","label":"Iterative refinement techniques"},"3.6":{"domain":"D3","label":"Claude Code in CI/CD pipelines"},"4.1":{"domain":"D4","label":"Explicit criteria to reduce false positives"},"4.2":{"domain":"D4","label":"Few-shot prompting for consistency"},"4.3":{"domain":"D4","label":"Structured output via tool_use and JSON schemas"},"4.4":{"domain":"D4","label":"Validation, retry, and feedback loops"},"4.5":{"domain":"D4","label":"Batch processing strategy"},"4.6":{"domain":"D4","label":"Multi-instance and multi-pass review"},"5.1":{"domain":"D5","label":"Preserving critical info across long interactions"},"5.2":{"domain":"D5","label":"Escalation and ambiguity resolution"},"5.3":{"domain":"D5","label":"Error propagation across multi-agent systems"},"5.4":{"domain":"D5","label":"Context in large codebase exploration"},"5.5":{"domain":"D5","label":"Human review workflows and confidence calibration"},"5.6":{"domain":"D5","label":"Provenance and uncertainty in multi-source synthesis"}}};
+const QUESTIONS = [{"id":"s1-01","scenario":"S1","domain":"D1","task":"1.1","select":1,"text":"Your agentic loop is implemented as: send the request, then keep looping while the assistant's text does not contain a closing phrase like \"Let me know if there's anything else.\" In production the loop sometimes exits while a refund is still mid-flight, and sometimes runs until the 25-iteration cap. What is the correct fix?","options":["Continue the loop while stop_reason is \"tool_use\" and terminate when it is \"end_turn\", removing the text check entirely.","Keep the text check but expand the list of closing phrases to cover the wordings observed in production logs.","Lower the iteration cap to 8 so runaway loops terminate faster, and log a warning when the cap is hit.","Ask the model to emit a sentinel token such as [DONE] as its final output and terminate when that token appears."],"correct":[0],"explanation":"Loop control belongs to stop_reason, which is a structural signal from the API: \"tool_use\" means execute the requested tools and iterate, \"end_turn\" means the turn is complete. Parsing natural language for completion (B, D) is the anti-pattern that caused both failure modes. An iteration cap (C) is a safety net, not a termination mechanism."},{"id":"s1-02","scenario":"S1","domain":"D1","task":"1.1","select":1,"text":"Your loop correctly branches on stop_reason, but the agent calls lookup_order with the same order ID three or four times in a row before responding. You confirm the tool executes successfully each time and returns valid data. What is the most likely defect?","options":["The tool result blocks are not being appended to the conversation history before the next request, so the model never sees the output of its own call.","The tool's description does not tell the model that results are cached, so it re-queries to confirm freshness.","max_tokens is too low, truncating the model's response before it can reason about the result.","tool_choice is set to \"any\", which forces the model to call a tool on every iteration."],"correct":[0],"explanation":"The loop must append each tool_result to the message history so the next request carries the output forward. Without it the model re-issues the call because, from its perspective, it has no answer yet. tool_choice: \"any\" (D) would force a tool call every turn and is worth ruling out, but the described symptom \u2014 repeating the identical call with valid results \u2014 points squarely at missing context accumulation."},{"id":"s1-03","scenario":"S1","domain":"D1","task":"1.4","select":1,"text":"Policy requires that a return be confirmed as eligible before any refund is issued. Your system prompt states this in bold, and compliance is about 94%. The remaining 6% produce refunds on ineligible items, each of which is an unrecoverable financial loss. Which change gives you the guarantee you need?","options":["Implement a prerequisite gate that rejects process_refund calls until check_return_eligibility has returned an eligible result for that order in the current session.","Move the policy statement to the top of the system prompt and repeat it at the end, where instruction adherence is strongest.","Add four few-shot examples showing eligibility being checked first, including one where the customer pushes back.","Have the agent self-report before each refund whether it verified eligibility, and log responses for weekly audit."],"correct":[0],"explanation":"Prompting produces probabilistic compliance; at any non-zero failure rate with irreversible financial consequences, you need deterministic enforcement. A programmatic prerequisite makes the invalid sequence impossible rather than merely unlikely. B and C are refinements of the approach that already failed; D detects violations after the money is gone."},{"id":"s1-04","scenario":"S1","domain":"D1","task":"1.5","select":1,"text":"get_customer returns signup dates as Unix epoch integers, lookup_order returns ISO 8601 strings, and a legacy warranty tool returns \"DD/MM/YYYY\". The agent regularly miscalculates whether a purchase falls inside the 30-day return window. What is the cleanest fix?","options":["Add a PostToolUse hook that normalizes all date fields to a single format before the results reach the model.","Add a line to the system prompt listing each tool and the date format it returns, with conversion instructions.","Give the agent a convert_date tool and instruct it to call that tool on any date before reasoning about it.","Rewrite the three backend services so each emits ISO 8601 natively."],"correct":[0],"explanation":"PostToolUse hooks intercept tool results for transformation before the model processes them, which is exactly the shape of this problem \u2014 the model should never have to do format archaeology. B relies on the model applying conversion rules correctly every time. C adds a round trip per date and still depends on the model choosing to call it. D is correct in principle but is a cross-team backend project, not an agent fix."},{"id":"s1-05","scenario":"S1","domain":"D1","task":"1.5","select":1,"text":"Refunds above $500 require a human approver. You need this enforced regardless of how persuasive the customer's argument is, and when it triggers the customer should be handed to a person rather than told \"no\". What do you implement?","options":["A hook that intercepts outgoing process_refund calls, blocks any amount over $500, and redirects the flow to escalate_to_human with the case details.","A validation branch inside process_refund that returns an error when the amount exceeds $500, letting the agent decide what to do next.","A system prompt rule stating the $500 ceiling, plus a few-shot example of the agent declining a $700 refund.","A PostToolUse hook that inspects completed refunds and files an alert when one exceeds $500."],"correct":[0],"explanation":"Tool-call interception blocks the policy-violating action before it executes and can redirect to the escalation workflow in the same step. B is closer than it looks but leaves the recovery path to model discretion and puts policy logic inside the backend tool. C is probabilistic. D fires after the refund has already been issued."},{"id":"s1-06","scenario":"S1","domain":"D1","task":"1.4","select":1,"text":"A customer writes: \"My order arrived with a cracked screen, I was double-charged for shipping, and I still haven't gotten the warranty certificate from my purchase in March.\" The agent resolves the cracked screen and ignores the other two issues. What is the best structural fix?","options":["Have the agent decompose the message into distinct items, investigate each against shared customer context, then synthesize one unified response covering all three.","Instruct the agent to handle only the first issue raised and ask the customer to open separate tickets for the others.","Increase max_tokens so the response has room to address every issue the customer raised.","Route any message longer than two sentences to a human agent, since multi-issue contacts are inherently complex."],"correct":[0],"explanation":"Multi-concern requests need explicit decomposition into separate items investigated in parallel against shared context, then recombined into a single resolution. B and D degrade the experience and push work back onto the customer or your staff for something the agent can handle. C treats a reasoning failure as a token budget problem."},{"id":"s1-07","scenario":"S1","domain":"D2","task":"2.2","select":1,"text":"process_refund returns the string \"Operation failed\" for every failure mode. Logs show the agent retrying a refund eleven times when the real cause was that the order was outside the refund window, and giving up immediately on a 503 from the payments service. What should the tool return instead?","options":["Structured error metadata with an errorCategory (transient / validation / business / permission), an isRetryable boolean, and a human-readable description.","A numeric error code per failure mode, documented in the tool description so the agent can look up the meaning.","The raw exception and stack trace from the payments service, so the agent has maximum information.","\"Operation failed\" for unrecoverable errors and \"Please retry\" for recoverable ones."],"correct":[0],"explanation":"Both failures come from the same root cause: the agent cannot tell retryable from non-retryable. Structured metadata with a category and an explicit isRetryable flag lets it retry the 503 and explain the window expiry to the customer. D is directionally right but too coarse to support customer-facing explanation. C leaks internals and buries the signal."},{"id":"s1-08","scenario":"S1","domain":"D2","task":"2.2","select":1,"text":"lookup_order returns an empty array both when the order index is unreachable and when the customer genuinely has no orders. The agent tells customers \"you have no orders on file\" during index outages. What is the correct tool-side change?","options":["Distinguish the two cases in the response: a successful query with zero matches versus an access failure carrying error metadata.","Have the tool retry the index three times with backoff and return the empty array only if all attempts fail.","Return null on access failure and an empty array on zero matches, and document the distinction in the tool description.","Add a system prompt instruction telling the agent to treat empty order lists with suspicion and ask the customer to confirm."],"correct":[0],"explanation":"A valid empty result and an access failure are different outcomes and must be reported differently, or the agent cannot make a correct decision. C gestures at this but encodes the distinction as an untyped sentinel rather than structured error state, which is fragile and easy for the model to misread. B hides the outage entirely. D asks the model to guess."},{"id":"s1-09","scenario":"S1","domain":"D2","task":"2.1","select":1,"text":"Your tool descriptions clearly differentiate get_customer from lookup_order, yet the agent still calls get_customer for order questions. You notice the system prompt opens with: \"You are a customer service agent. Always start by understanding the customer.\" What is the most likely cause?","options":["The system prompt's keyword-sensitive phrasing is creating an unintended association that overrides the tool descriptions.","Tool descriptions are only consulted when the system prompt is silent about tool usage, so the prompt takes precedence by design.","get_customer appears earlier in the tools array, and models are biased toward the first tool defined.","The descriptions are correct but too long, so they are being truncated before the model sees the differentiating detail."],"correct":[0],"explanation":"System prompt wording affects tool selection, and keyword-sensitive instructions like \"start by understanding the customer\" can create associations strong enough to override otherwise good descriptions. Reviewing the system prompt for this interaction is part of diagnosing selection problems. B and C describe mechanics that do not exist."},{"id":"s1-10","scenario":"S1","domain":"D2","task":"2.3","select":1,"text":"The support agent has grown from 4 tools to 18 as adjacent teams added their own. First-contact resolution has dropped and logs show the agent picking plausible-but-wrong tools for routine requests. What is the most effective response?","options":["Scope the agent to the small set of tools its role actually needs, and route the rest through separate specialized agents.","Reorder the tools array so the four highest-frequency tools appear first.","Set tool_choice: \"any\" so the model is always required to commit to a tool rather than hedging.","Add a paragraph to the system prompt listing all 18 tools with a one-line summary of each."],"correct":[0],"explanation":"Tool selection reliability degrades as the decision space grows; 18 tools is well past the point where an agent reliably discriminates. Restricting each agent to its role's tools is the standard remedy. C forces a tool call but does nothing to improve which one. D adds tokens without reducing the number of choices."},{"id":"s1-11","scenario":"S1","domain":"D5","task":"5.2","select":1,"text":"A customer's second message reads: \"I don't want to keep doing this with a bot. Put me through to a person.\" The agent responds by asking two clarifying questions about the order, then offers a replacement. How should it behave?","options":["Escalate to a human immediately, since an explicit request for a person is an escalation trigger on its own.","Attempt the resolution first, since first-contact resolution is the primary metric and the request is straightforward.","Ask once whether the customer would accept an immediate replacement, and escalate only if they decline.","Run sentiment analysis on the message and escalate only if frustration exceeds the configured threshold."],"correct":[0],"explanation":"An explicit request for a human is honored immediately, without a preliminary investigation. Acknowledging frustration and offering to resolve is appropriate when the customer is annoyed but has not asked for a person \u2014 that is the case C describes, and it is the wrong case here. D substitutes an unreliable proxy for an unambiguous statement."},{"id":"s1-12","scenario":"S1","domain":"D5","task":"5.2","select":1,"text":"get_customer returns three matches for \"J. Martinez\" with different account IDs. The agent picks the one with the most recent activity and proceeds to process a refund. Refunds are occasionally landing on the wrong account. What should the agent do instead?","options":["Ask the customer for an additional identifier such as an order number, email, or postal code before proceeding.","Select the match whose purchase history best fits the product the customer described.","Process the refund on the most recent account but flag the interaction for post-hoc review.","Escalate every ambiguous-identity case directly to a human agent without attempting clarification."],"correct":[0],"explanation":"Multiple matches call for clarification, not heuristic selection \u2014 any heuristic (B, C) is a guess with financial consequences. D is over-correction: asking for one more identifier resolves most of these cases in a single turn and preserves first-contact resolution, with escalation reserved for cases that stay ambiguous."},{"id":"s1-13","scenario":"S1","domain":"D5","task":"5.1","select":1,"text":"In long sessions your agent summarizes earlier turns to control context growth. Support leads report the agent later quoting \"a partial refund\" when the customer was promised $47.50, and \"early next week\" when the agreed date was the 14th. What is the right fix?","options":["Extract transactional facts \u2014 amounts, dates, order numbers, statuses, commitments made \u2014 into a persistent case-facts block included in every prompt, outside the summarized history.","Increase the summarization threshold so summarization begins later in the conversation.","Instruct the summarizer to write more detailed summaries that retain all numeric values.","Switch to a model with a larger context window so summarization is never required."],"correct":[0],"explanation":"Progressive summarization reliably degrades exactly this class of information: numbers, dates, and stated expectations. Pulling those facts into a structured block that bypasses summarization protects them regardless of how long the session runs. B and D postpone the problem; C asks the lossy step to stop being lossy."},{"id":"s1-14","scenario":"S1","domain":"D5","task":"5.1","select":1,"text":"Each lookup_order call returns 40+ fields including warehouse routing codes, carrier scan events, and internal fulfillment flags. For return handling the agent needs about five of them. Sessions with several order lookups are exhausting context. What is the best change?","options":["Trim tool output to the return-relevant fields before it enters the conversation history.","Summarize the accumulated order data once context passes 70% utilization.","Instruct the agent in the system prompt to ignore fields not relevant to returns.","Store full order payloads in an external cache and give the agent a tool to re-fetch specific fields on demand."],"correct":[0],"explanation":"Verbose tool results consume context out of all proportion to their relevance, and the cheapest intervention is to stop them entering context in the first place. B pays the cost then compresses it lossily. C does not help \u2014 irrelevant fields still occupy tokens once they are in the history. D is a reasonable pattern for genuinely large payloads but is more machinery than a field filter needs."},{"id":"s2-01","scenario":"S2","domain":"D3","task":"3.1","select":1,"text":"You documented the team's commit conventions and error-handling standards and Claude Code has followed them for months. A new engineer joins, pulls the repo, and Claude Code ignores all of it for them. Where did you put the instructions?","options":["In ~/.claude/CLAUDE.md, which is user-level and not distributed through version control.","In a directory-level CLAUDE.md that only loads when files in that directory are open.","In .claude/rules/ without frontmatter, so the rules never activate.","In the project CLAUDE.md, but the new engineer needs to run /memory once to load it."],"correct":[0],"explanation":"User-level configuration in ~/.claude/CLAUDE.md applies only to that user's machine and is never shared with teammates. Anything the whole team must follow belongs at project level, in the repository. D describes a step that is not required \u2014 project memory loads automatically, though /memory is the right command for diagnosing which files are in play."},{"id":"s2-02","scenario":"S2","domain":"D3","task":"3.1","select":1,"text":"Your root CLAUDE.md has grown to roughly 900 lines covering testing, API conventions, deployment, database access, and frontend patterns. It loads on every session regardless of what anyone is working on. What is the best restructuring?","options":["Split it into topic-specific files under .claude/rules/ and keep only universally applicable standards in CLAUDE.md.","Keep the single file but reorder it so the most frequently used sections appear first.","Convert each section into a skill under .claude/skills/ so engineers load the ones they need.","Move the whole file to ~/.claude/CLAUDE.md so it loads once per user rather than once per project."],"correct":[0],"explanation":"A monolithic CLAUDE.md is what .claude/rules/ exists to break up \u2014 topic files like testing.md and deployment.md keep the always-loaded surface small. C is wrong because skills are invoked on demand for task-specific workflows, whereas conventions need to apply without anyone remembering to ask. D changes who gets the instructions, not how much loads."},{"id":"s2-03","scenario":"S2","domain":"D3","task":"3.1","select":1,"text":"It is a monorepo. Each package has a maintainer who knows which of the eight shared standards documents apply to their package, and no package needs more than three. You want each package's context to include only its relevant standards. What mechanism fits?","options":["Give each package its own CLAUDE.md that uses @import to pull in only the standards files that package needs.","Concatenate all eight standards into the root CLAUDE.md and add a header per package explaining which sections apply.","Create eight skills, one per standards document, and have maintainers invoke the relevant ones at session start.","Duplicate the relevant standards text into each package's CLAUDE.md so there is no cross-file dependency."],"correct":[0],"explanation":"@import lets a CLAUDE.md reference external files, so each package composes exactly the standards it needs while the source of truth stays in one place. D achieves the same loading behavior but creates eight copies that will drift. B relies on the model correctly inferring which section applies."},{"id":"s2-04","scenario":"S2","domain":"D3","task":"3.2","select":1,"text":"Two engineers report that Claude Code behaves differently for them on the same repository and the same task. Both are on the current version. What is the fastest way to diagnose this?","options":["Run /memory in each session to see which memory files are actually loaded.","Compare the git status of each engineer's working tree for uncommitted CLAUDE.md changes.","Ask each engineer to run the same prompt three times and compare outputs to isolate model variance.","Re-clone the repository in a clean directory and confirm the behavior there."],"correct":[0],"explanation":"/memory reports which memory files are loaded, which is exactly the question \u2014 the usual cause is a user-level CLAUDE.md that one engineer has and the other does not. B and D are reasonable follow-ups once /memory shows a discrepancy, but they are slower first moves."},{"id":"s2-05","scenario":"S2","domain":"D3","task":"3.2","select":1,"text":"You are building a /analyze-deps skill that walks the dependency graph and prints a long inventory. It works, but afterwards the main session is clogged with hundreds of lines of traversal output and subsequent answers degrade. Which frontmatter option addresses this?","options":["context: fork, so the skill runs in an isolated subagent context and only its result returns to the main conversation.","allowed-tools, restricting the skill to read-only tools so it produces less output.","argument-hint, so the developer scopes the traversal to a subtree and the output stays small.","Moving the skill to ~/.claude/skills/ so its output is attributed to the user session rather than the project."],"correct":[0],"explanation":"context: fork runs the skill in an isolated subagent so verbose or exploratory output does not pollute the main session. B restricts what the skill can do, not how much it emits. C reduces output only if the developer happens to narrow the scope. D changes scoping, not context isolation."},{"id":"s2-06","scenario":"S2","domain":"D3","task":"3.2","select":2,"text":"You maintain a shared /scaffold skill. You want your own variant that also generates Storybook stories, without changing behavior for teammates. Select TWO correct statements.","options":["Create the variant under ~/.claude/skills/ so it is not shared through version control.","Give the variant a different name so it does not shadow or collide with the shared project skill.","Edit the project skill under .claude/skills/ and guard the Storybook step behind an environment variable.","Add your variant to .claude/skills/ and document in CLAUDE.md that teammates should not invoke it."],"correct":[0,1],"explanation":"Personal skill customization means a user-scoped skill in ~/.claude/skills/ with a distinct name, so teammates are unaffected and there is no ambiguity about which skill is being invoked. C and D both put personal preferences into shared, version-controlled configuration."},{"id":"s2-07","scenario":"S2","domain":"D3","task":"3.4","select":1,"text":"A production bug has a clean stack trace pointing to one function in one file: a date comparison that fails when the field is null. The fix is a guard clause. Which approach is appropriate?","options":["Direct execution \u2014 the scope is clear, the change is single-file, and there is one obvious approach.","Plan mode, because any change touching production date handling has downstream implications worth exploring.","Plan mode for investigation, then direct execution to apply the guard clause.","Direct execution, but spawn an Explore subagent first to confirm no other call sites depend on the current behavior."],"correct":[0],"explanation":"Direct execution fits well-scoped changes where the problem is understood and the approach is not in question. Plan mode earns its overhead on large-scale changes, multiple valid approaches, and architectural decisions \u2014 none of which apply to a single-file null guard with a stack trace pointing at it."},{"id":"s2-08","scenario":"S2","domain":"D3","task":"3.5","select":1,"text":"You have asked three times for a function that \"normalizes messy customer names.\" Each attempt handles a different subset: one strips titles, one fixes capitalization, one collapses whitespace. Your prose description has not changed. What will most reliably converge on what you want?","options":["Supply two or three concrete input/output pairs showing exactly what the transformation should produce.","Rewrite the description at greater length, enumerating every normalization rule in prose.","Ask for all three behaviors in separate follow-up messages, one per attempt.","Provide the function signature and type annotations so the contract is unambiguous."],"correct":[0],"explanation":"When prose descriptions are interpreted inconsistently, concrete input/output examples are the most effective way to communicate the intended transformation \u2014 they pin down the behavior that prose keeps leaving underdetermined. B is more of what already failed. D constrains types, not semantics."},{"id":"s2-09","scenario":"S2","domain":"D3","task":"3.5","select":1,"text":"You need a caching layer for a subsystem you have never worked in. You can describe the requirement but you suspect there are decisions \u2014 invalidation, failure behavior, cold-start \u2014 you have not thought about. What technique surfaces those before implementation?","options":["The interview pattern: have Claude ask you questions to surface considerations you have not anticipated.","Test-driven iteration: write the test suite first and let failures drive the design.","Plan mode with an Explore subagent to inventory the subsystem before proposing a design.","Request three alternative implementations and compare their trade-offs."],"correct":[0],"explanation":"The interview pattern is specifically for surfacing design considerations the developer has not anticipated in an unfamiliar domain \u2014 cache invalidation and failure modes are the canonical examples. B is strong once you know what to assert. C explores the code but not the decision space you are missing."},{"id":"s2-10","scenario":"S2","domain":"D1","task":"1.7","select":1,"text":"Yesterday you spent two hours having Claude Code map an unfamiliar payments module. Overnight another team merged a refactor touching four of the files you analyzed. You want to continue today. What is the best approach?","options":["Resume the named session and explicitly tell it which four files changed, so it re-analyzes those targets rather than everything.","Resume the named session and continue, since the analysis is broadly still valid and the model will notice discrepancies.","Start a fresh session and re-run the full two-hour exploration to guarantee accuracy.","Fork the previous session so the stale analysis is preserved as a baseline for comparison."],"correct":[0],"explanation":"Resumption is right when prior context is mostly valid, but the session must be told about the changes or it will keep reasoning from stale file contents. Naming the four files gives you targeted re-analysis instead of full re-exploration. B assumes the model will detect staleness it has no way to see; C discards two hours of still-good work."},{"id":"s2-11","scenario":"S2","domain":"D1","task":"1.7","select":1,"text":"After a shared codebase analysis you want to develop two competing refactoring strategies \u2014 one extracting a service layer, one introducing a facade \u2014 and compare them without either line of reasoning contaminating the other. What mechanism fits?","options":["fork_session, creating two independent branches from the shared analysis baseline.","Two --resume calls against the same named session, run sequentially.","Two fresh sessions, each given a written summary of the analysis.","One session, instructed to keep the two strategies in clearly separated sections of its reasoning."],"correct":[0],"explanation":"fork_session exists for exactly this: independent branches from a shared baseline, letting you explore divergent approaches without cross-contamination and without redoing the analysis. B would have both strategies accumulate in one history. C works but throws away the detailed baseline in favor of a summary."},{"id":"s2-12","scenario":"S2","domain":"D1","task":"1.7","select":1,"text":"You are resuming a week-old session. The tool results in its history are file reads from before a major dependency upgrade, and roughly two-thirds of what it read no longer reflects the repository. What is the more reliable move?","options":["Start a new session seeded with a structured summary of what you learned, rather than resuming on top of stale tool results.","Resume the session and instruct it to disregard any file contents older than the upgrade.","Resume the session and use /compact to clear the stale tool results from the history.","Fork the session so the stale results remain available for reference while you work in the branch."],"correct":[0],"explanation":"When prior tool results are substantially stale, a fresh session with an injected summary is more reliable than resuming \u2014 the stale reads stay in the resumed context and continue to influence reasoning. B asks the model to selectively distrust its own context. C reduces token usage but is not a correctness mechanism for wrong data."},{"id":"s2-13","scenario":"S2","domain":"D5","task":"5.4","select":1,"text":"Three hours into exploring a legacy monolith, the agent begins describing \"the typical repository pattern\" instead of naming the specific classes it identified in hour one, and gives inconsistent answers to repeated questions. What is the most effective countermeasure?","options":["Have the agent maintain a scratchpad file of key findings and reference it when answering later questions.","Ask the agent to re-read the files from hour one whenever a question touches them.","Restart the session every 90 minutes to stay ahead of context degradation.","Ask the agent to state its confidence with each answer so you can discount the unreliable ones."],"correct":[0],"explanation":"Scratchpad files persist key findings across context boundaries, so the agent reads back its own concrete discoveries instead of reverting to generic pattern descriptions. B is expensive and reactive. C loses accumulated understanding on a fixed schedule. D detects the symptom without fixing it, and self-reported confidence is poorly calibrated."},{"id":"s2-14","scenario":"S2","domain":"D5","task":"5.4","select":1,"text":"You are running a multi-phase codebase investigation. Phase one produced a large volume of discovery output and you are about to spawn subagents for phase two. What should you do at the boundary?","options":["Summarize phase one's key findings and inject that summary into the subagents' initial context.","Pass the full phase-one transcript to each subagent so nothing is lost.","Let each phase-two subagent rediscover what it needs, keeping the phases fully independent.","Keep phase one in the main session and have subagents query the main agent when they need context."],"correct":[0],"explanation":"Summarizing before spawning is the pattern: subagents do not inherit parent context automatically, so they need explicit context, and a summary gives them what matters without the verbose discovery output. B blows the budget you were trying to protect. C duplicates work and risks inconsistent findings."},{"id":"s2-15","scenario":"S2","domain":"D5","task":"5.4","select":1,"text":"An extended exploration session has filled with verbose directory listings and file dumps. The findings so far are still valuable and you want to keep working in this session. What is the appropriate tool?","options":["/compact, to reduce context usage while continuing the session.","/memory, to reload project configuration and displace the verbose output.","--resume with a new session name, to carry forward only the useful portion.","fork_session, to branch away from the bloated history."],"correct":[0],"explanation":"/compact is the mechanism for reducing context usage during extended exploration when discovery output has accumulated. /memory inspects loaded memory files. Neither --resume nor fork_session filters an existing history \u2014 forking carries the same bloat into the branch."},{"id":"s3-01","scenario":"S3","domain":"D1","task":"1.3","select":1,"text":"Your coordinator's AgentDefinition looks correct and its prompt clearly instructs it to delegate, but it never spawns subagents \u2014 it attempts the research itself and produces shallow output. What should you check first?","options":["That the coordinator's allowedTools includes \"Task\", the mechanism for spawning subagents.","That each subagent's description is detailed enough for the coordinator to select it.","That the coordinator's max_tokens is high enough to emit multiple Task calls in one response.","That the subagents are registered in .mcp.json so the coordinator can discover them."],"correct":[0],"explanation":"Subagents are spawned through the Task tool, and a coordinator without \"Task\" in allowedTools simply cannot delegate \u2014 it will do the work itself. B matters for choosing among subagents once delegation is possible. D confuses MCP server configuration with subagent definitions."},{"id":"s3-02","scenario":"S3","domain":"D1","task":"1.3","select":1,"text":"The synthesis subagent produces reports that ignore the web search findings entirely, even though the search subagent ran successfully and the coordinator has those results in its own context. What is wrong?","options":["The findings are not being included in the synthesis subagent's prompt; subagents do not inherit the coordinator's context.","The synthesis subagent's system prompt does not grant it read access to sibling subagent outputs.","The coordinator is spawning synthesis in parallel with search rather than after it.","The synthesis subagent needs the web search tool in its allowedTools to interpret search results."],"correct":[0],"explanation":"Subagents run with isolated context and do not automatically inherit the coordinator's conversation history or share memory between invocations. Prior findings must be passed explicitly in the subagent's prompt. B describes a permission model that does not exist; C would be a real bug but the question states search completed first."},{"id":"s3-03","scenario":"S3","domain":"D1","task":"1.3","select":1,"text":"Your coordinator runs search, then document analysis, then synthesis, each in its own turn. Search and document analysis are independent of one another. End-to-end latency is the top complaint. What change helps most?","options":["Emit both the search and document-analysis Task calls in a single coordinator response so they run in parallel.","Merge search and document analysis into one subagent so there is only one round trip.","Reduce each subagent's max_tokens so responses return faster.","Give the coordinator both subagents' tools so it can do their work inline without spawning."],"correct":[0],"explanation":"Parallel subagents are spawned by emitting multiple Task tool calls in a single coordinator response rather than across separate turns. B collapses two specializations into one over-scoped agent. D over-provisions the coordinator and abandons the pattern's benefits."},{"id":"s3-04","scenario":"S3","domain":"D1","task":"1.2","select":1,"text":"Your coordinator prompt is a 20-step procedure: \"First call search with three queries, then call analysis on the top five results, then...\" Reports are formulaic and the system handles unusual topics poorly. What should change?","options":["Rewrite the coordinator prompt to specify research goals and quality criteria, letting subagents adapt their approach.","Expand the procedure to 40 steps with explicit branches for the topic types that currently fail.","Move the procedure from the coordinator prompt into each subagent's system prompt.","Add a pre-flight classifier that selects one of several fixed procedures based on topic type."],"correct":[0],"explanation":"Coordinator prompts should specify goals and quality criteria rather than step-by-step procedures, precisely so subagents can adapt to what they find. B and D add more rigid machinery to a rigidity problem. C relocates the constraint without removing it."},{"id":"s3-05","scenario":"S3","domain":"D1","task":"1.2","select":1,"text":"Every query, however narrow, runs the full pipeline: search, document analysis, synthesis, and report generation. A single-fact lookup takes as long as a comprehensive survey. What is the right architectural change?","options":["Have the coordinator analyze query requirements and dynamically select which subagents to invoke.","Run all four subagents in parallel so total latency equals the slowest one.","Cache subagent outputs keyed by query so repeated lookups return immediately.","Introduce a fast path that bypasses the coordinator entirely for queries under a length threshold."],"correct":[0],"explanation":"A coordinator's job includes deciding which subagents to invoke based on query complexity, rather than always routing through the full pipeline. B ignores real dependencies \u2014 synthesis needs findings to synthesize. D bypasses the coordinator and loses the observability and error handling that routing through it provides."},{"id":"s3-06","scenario":"S3","domain":"D1","task":"1.2","select":1,"text":"Three search subagents are assigned the same broad topic and return heavily overlapping sources. Roughly 60% of retrieved documents are duplicates across agents. What is the correct fix?","options":["Have the coordinator partition the research scope, assigning each subagent distinct subtopics or source types.","Deduplicate the aggregated results in the coordinator before passing them to synthesis.","Reduce to a single search subagent, since three are producing little more coverage than one.","Give each subagent a shared results cache it checks before issuing a query."],"correct":[0],"explanation":"Duplication is a decomposition problem: the coordinator should partition scope so each subagent covers distinct ground. B cleans up the waste after paying for it. C gives up the parallelism instead of using it properly. D adds coordination overhead between agents that should be communicating through the coordinator."},{"id":"s3-07","scenario":"S3","domain":"D1","task":"1.2","select":1,"text":"Synthesis output is coherent but shallow on two of the five subtopics, because the initial search returned little on those. Currently the coordinator accepts whatever synthesis produces. What pattern addresses this?","options":["Have the coordinator evaluate synthesis output for coverage gaps, re-delegate targeted queries to search and analysis, then re-invoke synthesis until coverage is sufficient.","Have the synthesis subagent request more information directly from the search subagent when it detects a gap.","Increase the number of initial search queries so gaps are less likely to occur.","Have synthesis flag thin sections in the report so readers know which conclusions are weakly supported."],"correct":[0],"explanation":"Iterative refinement loops are a coordinator responsibility: evaluate the synthesis, identify gaps, re-delegate with targeted queries, re-synthesize. B routes subagent-to-subagent, breaking hub-and-spoke. C reduces the odds without handling the case. D is a useful complement \u2014 coverage annotation \u2014 but it documents the gap rather than closing it."},{"id":"s3-08","scenario":"S3","domain":"D2","task":"2.1","select":1,"text":"You have analyze_content (\"Analyzes content and returns insights\") and analyze_document (\"Analyzes documents and returns insights\"). The agent uses them interchangeably and web results are frequently routed to the document analyzer. What is the best remedy?","options":["Rename analyze_content to something web-specific such as extract_web_results and rewrite its description around web content, eliminating the overlap.","Keep both names and add a system prompt rule stating that web results always go to analyze_content.","Merge them into one analyze tool that inspects the input and dispatches internally.","Add a required source_type enum parameter to both tools so the caller must declare intent."],"correct":[0],"explanation":"Near-identical names and descriptions are the cause, so removing the functional overlap by renaming and rewriting the description is the direct fix. B layers a prompt rule over an ambiguity the tool interface still contains. C is defensible in some designs but discards a useful distinction. D still leaves the model choosing between two indistinguishable tools."},{"id":"s3-09","scenario":"S3","domain":"D2","task":"2.1","select":1,"text":"analyze_document is used for summarizing, pulling specific data points, and checking whether a claim is supported by a source. Its outputs are inconsistent because callers expect different things from it. What is the best redesign?","options":["Split it into purpose-specific tools \u2014 extract_data_points, summarize_content, verify_claim_against_source \u2014 each with its own input/output contract.","Keep one tool and add a mode parameter with three enum values.","Keep one tool and describe the three use cases in detail in its description.","Keep one tool and have the synthesis agent post-process outputs into the shape it needs."],"correct":[0],"explanation":"A generic tool serving three distinct purposes should be split into purpose-specific tools with defined contracts, which makes selection unambiguous and outputs predictable. B keeps one description covering three behaviors and pushes the ambiguity into a parameter. C does not change the fact that one output shape must serve three needs."},{"id":"s3-10","scenario":"S3","domain":"D2","task":"2.3","select":1,"text":"The synthesis subagent has been given the full web search toolset so it can check facts while writing. It now spends turns running exploratory searches, drifting off-topic, and duplicating the search agent's work. Evaluation shows 85% of its verification needs are simple fact checks. What is the best design?","options":["Give synthesis a narrowly scoped verify_fact tool for simple lookups, and route complex verification through the coordinator to the search agent.","Remove all search capability from synthesis and route every verification through the coordinator.","Keep the full toolset but instruct synthesis in its system prompt to use search only for verification.","Have the search agent pre-fetch extra context around each source in anticipation of verification needs."],"correct":[0],"explanation":"Scoped cross-role tools serve high-frequency needs without over-provisioning: a constrained verify_fact covers the 85% case while the coordinator still handles the rest. B is correct in spirit but reintroduces round trips for the common case. C relies on prompt discipline against a toolset that invites misuse. D is speculative caching."},{"id":"s3-11","scenario":"S3","domain":"D2","task":"2.3","select":1,"text":"The document analysis subagent has a generic fetch_url tool. It has begun pulling in blog posts, marketing pages, and one social media thread, all of which are polluting the analysis. What is the most effective change?","options":["Replace fetch_url with a constrained load_document tool that validates URLs against acceptable document sources.","Add a system prompt instruction listing domains the agent must not fetch.","Add a post-processing filter in the coordinator that discards findings from non-document sources.","Move fetch_url to the coordinator and have document analysis request fetches through it."],"correct":[0],"explanation":"Replacing a generic tool with a constrained alternative that enforces the boundary is the standard remedy \u2014 the tool itself should make the wrong action unavailable. B is a blocklist the model may not follow and cannot be exhaustive. C discards work already paid for. D adds a hop without changing what can be fetched."},{"id":"s3-12","scenario":"S3","domain":"D5","task":"5.3","select":1,"text":"The document analysis subagent hits an intermittent 502 from the document store on one of eight documents. Currently it aborts and returns \"analysis failed\" to the coordinator, which abandons the whole research task. What is the right behavior?","options":["Attempt local recovery for the transient failure, and if it cannot be resolved, return the seven successful analyses plus structured context on what failed and what was attempted.","Propagate the exception immediately so the coordinator can decide whether to retry the entire subagent.","Catch the error and return the seven successful analyses as a complete result.","Retry the failing document indefinitely with exponential backoff until it succeeds."],"correct":[0],"explanation":"Subagents should recover locally from transient failures and propagate only what they cannot resolve, including partial results and what was attempted. C silently suppresses the error, so the coordinator believes coverage is complete. B discards seven good analyses. D can block the pipeline indefinitely."},{"id":"s3-13","scenario":"S3","domain":"D5","task":"5.6","select":1,"text":"Two credible sources give different figures for the same market size: one says $4.2B, the other $6.8B. Your document analysis agent currently picks the higher-authority source and reports one number. What should it do instead?","options":["Return both values with their source attribution and an explicit conflict annotation, letting the coordinator decide how to reconcile before synthesis.","Report the average of the two figures with a note that sources disagree.","Report the value from the more recently published source and discard the other.","Return neither figure and flag the market-size subtopic as unresolvable."],"correct":[0],"explanation":"Conflicting values from credible sources are annotated with attribution and passed up, not silently resolved at the analysis layer \u2014 reconciliation is a coordinator decision. B invents a number that no source supports. C may be right but is applied as a blanket heuristic. D discards usable information."},{"id":"s3-14","scenario":"S3","domain":"D5","task":"5.6","select":1,"text":"Final reports contain accurate claims with no traceable sources. Each subagent cites correctly in its own output, but attribution disappears once synthesis combines findings. What is the fix?","options":["Require subagents to emit structured claim-source mappings that synthesis must preserve and merge rather than re-prose.","Have the report generator re-search each claim to find a supporting source before publication.","Instruct the synthesis agent in its system prompt to always include citations.","Append every source consulted as a bibliography at the end of the report."],"correct":[0],"explanation":"Attribution is lost during summarization when findings are compressed without preserving claim-to-source mappings; the fix is to make those mappings structured data that downstream agents carry through. B is expensive and can attach a plausible source to a claim it did not come from. D lists sources without saying which claim came from which."},{"id":"s3-15","scenario":"S3","domain":"D5","task":"5.6","select":1,"text":"A report presents a 2019 employment figure and a 2024 employment figure as contradictory evidence about the same trend. Both underlying analyses were correct. What structural change prevents this?","options":["Require subagents to include publication or data-collection dates in their structured outputs so synthesis can interpret values temporally.","Instruct the synthesis agent to flag any two figures that differ by more than 20% as a possible conflict.","Restrict the search agent to sources published within the last 24 months.","Have the report generator sort all findings chronologically before writing."],"correct":[0],"explanation":"Temporal metadata in structured subagent output is what prevents differences across time from being read as contradictions. B detects the discrepancy without explaining it. C throws away valid historical context. D orders findings but does not tell synthesis that the ordering is semantically meaningful."},{"id":"s4-01","scenario":"S4","domain":"D2","task":"2.5","select":1,"text":"You need to find every call site of a function named reconcileLedger across a large, unfamiliar repository. Which built-in tool is the right first move?","options":["Grep, which searches file contents for the pattern.","Glob, which matches file paths against a pattern.","Read, applied to each file in the likely directories.","Bash, running a find command over the repository root."],"correct":[0],"explanation":"Grep searches file contents \u2014 function names, error strings, import statements \u2014 which is what finding call sites requires. Glob matches paths, not contents. Reading files one by one to look for a string is the expensive version of a Grep."},{"id":"s4-02","scenario":"S4","domain":"D2","task":"2.5","select":1,"text":"You need to locate every React test file in a codebase where tests sit beside the components they cover. Which tool and pattern?","options":["Glob with a pattern such as **/*.test.tsx.","Grep for the string \"describe(\" across the repository.","Bash with ls -R piped through a filter.","Read on the test configuration file to find the configured test roots."],"correct":[0],"explanation":"Glob is for finding files by name or extension pattern, and **/*.test.tsx matches test files wherever they sit in the tree. Grep for \"describe(\" would find test contents but also match documentation and helpers, and misses files using other test syntax."},{"id":"s4-03","scenario":"S4","domain":"D2","task":"2.5","select":1,"text":"An Edit operation keeps failing because the anchor text you are matching appears in six places in the file. What is the correct fallback?","options":["Read the full file, then Write the modified contents back.","Retry Edit with the same anchor, since the failure is intermittent.","Use Bash with sed to perform the substitution in place.","Split the file into smaller modules so each anchor becomes unique."],"correct":[0],"explanation":"Edit relies on unique text matching; when no unique anchor exists, Read followed by Write is the reliable fallback for modifying the file. B misdiagnoses a deterministic failure as flaky. C works but leaves the model without a verified view of the resulting file. D is a refactor, not a fix."},{"id":"s4-04","scenario":"S4","domain":"D2","task":"2.5","select":1,"text":"An engineer asks the agent to explain how authentication works in a 4,000-file codebase. The agent begins reading files from the repository root alphabetically and exhausts its context around the config directory. What is the correct strategy?","options":["Grep for entry points such as login handlers or auth middleware, then Read those files and follow their imports to trace the flow.","Read the README and architecture docs first, then answer from the documentation.","Glob for files with \"auth\" in the name and Read all of them.","Increase the context budget and re-run the exhaustive read."],"correct":[0],"explanation":"Codebase understanding is built incrementally: Grep to find entry points, then Read to follow imports and trace flows, rather than reading everything upfront. C is a reasonable narrowing but relies on naming conventions and misses auth logic in files without \"auth\" in the name. D scales the wrong approach."},{"id":"s4-05","scenario":"S4","domain":"D2","task":"2.5","select":1,"text":"A utility is re-exported through three wrapper modules under different names. You need every place it is ultimately used. What approach reliably finds them all?","options":["Identify all exported names the utility is surfaced under, then search the codebase for each name.","Grep for the original function name only, since aliases resolve to it at runtime.","Glob for files importing from the utility's directory.","Read every file that appears in the dependency graph downstream of the utility."],"correct":[0],"explanation":"Tracing usage across wrapper modules means first enumerating the exported names, then searching for each \u2014 a single search on the original name misses every call site that uses an alias. C finds direct importers but not consumers of the wrappers."},{"id":"s4-06","scenario":"S4","domain":"D2","task":"2.4","select":1,"text":"Your team needs a shared GitHub MCP server, authenticated with a token that must not be committed. Where does the configuration go and how is the credential handled?","options":["In project-scoped .mcp.json, referencing the token via environment variable expansion such as ${GITHUB_TOKEN}.","In project-scoped .mcp.json with the token inline, and add .mcp.json to .gitignore.","In each developer's ~/.claude.json with their own token inline.","In project-scoped .mcp.json with the token stored in a committed .env file loaded at startup."],"correct":[0],"explanation":"Project-scoped .mcp.json shares the server definition with the team through version control, and environment variable expansion keeps the credential out of the repository. B gitignores the very file the team needs to share. C works but every developer configures it independently. D commits the secret."},{"id":"s4-07","scenario":"S4","domain":"D2","task":"2.4","select":1,"text":"You are trialling an experimental MCP server that is unstable and specific to your own workflow. You do not want teammates affected, but you do need it available alongside the team's configured servers. What do you do?","options":["Configure it in user-scoped ~/.claude.json; tools from all configured servers are discovered at connection time and available simultaneously.","Add it to project .mcp.json behind a feature flag that defaults to off.","Add it to project .mcp.json on a branch you never merge.","Run it as a separate Claude Code profile, switching profiles when you need it."],"correct":[0],"explanation":"User-scoped ~/.claude.json is where personal and experimental servers belong, and tools from every configured server \u2014 project and user \u2014 are discovered at connection time and available together. B and C put personal experiments into shared configuration and invite accidents."},{"id":"s4-08","scenario":"S4","domain":"D2","task":"2.4","select":1,"text":"You have added a custom MCP server exposing a rich code-search tool with symbol awareness, but the agent keeps reaching for the built-in Grep instead. The server is connected and the tool is listed. What is the most likely cause and fix?","options":["The MCP tool's description is too thin to convey its advantages; expand it to explain its capabilities and outputs in detail.","Built-in tools always take precedence over MCP tools; disable Grep to force adoption.","The server is user-scoped rather than project-scoped, which lowers its tools' priority.","MCP tools are only discovered after the first turn; add a warm-up call at session start."],"correct":[0],"explanation":"Agents prefer built-in tools when an MCP tool's description does not make its capabilities clear, so enhancing the description is the fix. B, C, and D describe precedence and discovery mechanics that do not exist \u2014 scope determines who gets the server, not tool ranking."},{"id":"s4-09","scenario":"S4","domain":"D2","task":"2.4","select":1,"text":"Your team wants Jira integration for the agent. An actively maintained community Jira MCP server covers everything you need. Your platform team proposes building an internal one for consistency. How should you evaluate this?","options":["Use the community server for the standard integration, and reserve custom server development for team-specific workflows nothing off-the-shelf covers.","Build the custom server, since internal ownership guarantees the interface matches your conventions.","Build the custom server, since community MCP servers cannot use environment variable expansion for credentials.","Use the community server initially, then replace it with a custom one once usage patterns stabilize."],"correct":[0],"explanation":"Existing community servers are preferred for standard integrations like Jira; custom implementations are reserved for team-specific workflows. C is false. D commits to a rewrite with no stated trigger for needing one."},{"id":"s4-10","scenario":"S4","domain":"D2","task":"2.4","select":1,"text":"Before answering questions about your issue tracker, the agent burns four or five exploratory tool calls discovering what projects, boards, and issue types exist. What MCP capability reduces this?","options":["Expose the catalog \u2014 projects, boards, issue-type hierarchies \u2014 as MCP resources so the agent can see what is available without probing.","Add a list_everything tool that returns the full catalog in one call.","Preload the catalog into CLAUDE.md and refresh it nightly.","Increase the agent's allowedTools so exploration completes in fewer turns."],"correct":[0],"explanation":"MCP resources exist to expose content catalogs \u2014 issue summaries, documentation hierarchies, database schemas \u2014 giving agents visibility into available data without exploratory tool calls. B reduces the call count but still spends a turn and returns everything whether needed or not. C goes stale and consumes context on every session."},{"id":"s4-11","scenario":"S4","domain":"D3","task":"3.4","select":1,"text":"You are migrating from one HTTP client library to another across 45+ files, and there are two viable migration strategies with different implications for the retry layer. How should you sequence this?","options":["Use plan mode to explore the codebase and choose a strategy, then switch to direct execution to implement the agreed plan.","Use plan mode for the whole task, including the mechanical edits, to keep a reviewable record.","Use direct execution throughout, correcting course as issues surface.","Use direct execution on a representative file first, then plan mode to generalize the pattern."],"correct":[0],"explanation":"Plan mode for investigation combined with direct execution for implementation is the standard pairing on large migrations: the architectural choice needs exploration, the 45 mechanical edits do not. C risks costly rework once the strategy question surfaces mid-migration."},{"id":"s4-12","scenario":"S4","domain":"D3","task":"3.4","select":1,"text":"During a multi-phase task, the discovery phase produces thousands of lines of directory traversal and file inspection, and by phase three the main agent is running low on context. What mechanism preserves the main conversation?","options":["Delegate discovery to the Explore subagent, which isolates the verbose output and returns a summary.","Run /compact after each phase to clear accumulated output.","Write discovery output to a file and have the main agent read the parts it needs.","Split the work across three sessions, one per phase."],"correct":[0],"explanation":"The Explore subagent exists to isolate verbose discovery output and return summaries, protecting main-conversation context during multi-phase work. B and C are useful adjacent techniques but both let the verbose output enter the main context first. D loses continuity across phases."},{"id":"s4-13","scenario":"S4","domain":"D1","task":"1.6","select":1,"text":"The task is \"add comprehensive tests to this legacy service.\" There is no coverage baseline, the dependency structure is unknown, and priorities will depend on what you find. Which decomposition strategy fits?","options":["Dynamic decomposition: map the structure first, identify high-impact areas, then build a prioritized plan that adapts as dependencies are discovered.","Prompt chaining: a fixed sequence of write-tests passes, one per directory, in alphabetical order.","Parallel decomposition: spawn one subagent per source file to write tests independently.","Single-pass execution: give the whole service to one agent with instructions to be comprehensive."],"correct":[0],"explanation":"Open-ended tasks where the plan depends on intermediate findings call for dynamic, adaptive decomposition rather than a fixed pipeline. B imposes an arbitrary order on work whose priorities are not yet known. C ignores dependencies and produces duplicated or incoherent coverage."},{"id":"s4-14","scenario":"S4","domain":"D1","task":"1.6","select":1,"text":"You need a predictable, repeatable review of every pull request covering security, performance, style, and cross-file consistency. The aspects are known in advance and do not vary by PR. Which pattern fits best?","options":["Prompt chaining: a fixed sequence of focused passes, with a separate cross-file integration pass at the end.","Dynamic decomposition, so the reviewer can adapt its plan to each PR's contents.","A single comprehensive pass covering all four aspects at once.","One independent agent per aspect, run in parallel with no integration step."],"correct":[0],"explanation":"Prompt chaining suits predictable multi-aspect reviews where the steps are known ahead of time, with a distinct integration pass for cross-file concerns. B's adaptability is unnecessary when the aspects are fixed. C invites attention dilution. D drops the integration pass that catches cross-file issues."},{"id":"s4-15","scenario":"S4","domain":"D1","task":"1.3","select":1,"text":"Your coordinator passes document analysis results to the synthesis subagent as a single flowing prose block. Synthesis produces good summaries but cannot say which document any statement came from. What should change?","options":["Pass findings in a structured format that separates content from metadata such as source document name, page number, and URL.","Instruct the synthesis subagent to ask the coordinator for a source whenever it is unsure.","Include the full text of each source document in the synthesis prompt so it can locate quotes itself.","Have the coordinator append a numbered source list to the end of the prose block."],"correct":[0],"explanation":"Structured formats that separate content from metadata are what preserve attribution when context passes between agents. B adds round trips for something that should never have been lost. C is expensive and still leaves matching to inference. D provides sources without binding each to its claim."},{"id":"s5-01","scenario":"S5","domain":"D3","task":"3.6","select":1,"text":"Your CI job invokes Claude Code and the step never completes; the runner eventually times out. The logs show the process alive but idle, apparently awaiting input. What is the fix?","options":["Invoke it with the -p (--print) flag so it processes the prompt, writes to stdout, and exits.","Set CLAUDE_HEADLESS=true in the job environment.","Pass --batch so the invocation is queued rather than interactive.","Redirect stdin from /dev/null so the process cannot block on input."],"correct":[0],"explanation":"-p (or --print) is the documented non-interactive mode: prompt in, result to stdout, exit. B and C reference flags and variables that do not exist. D is a shell workaround that does not address how the CLI expects to be invoked."},{"id":"s5-02","scenario":"S5","domain":"D3","task":"3.6","select":1,"text":"Your CI step needs to post review findings as inline comments on specific lines. Today it emits prose that your script parses with regular expressions, and the parser breaks whenever the phrasing shifts. What is the right approach?","options":["Use --output-format json with --json-schema so the CLI emits machine-parseable findings matching your schema.","Constrain the prose format with a detailed prompt template and harden the regular expressions.","Have Claude Code write findings to a Markdown file that your script parses with a Markdown AST parser.","Post the whole prose output as a single PR comment and let reviewers locate the relevant lines."],"correct":[0],"explanation":"--output-format json combined with --json-schema is the mechanism for structured, machine-parseable CI output. B keeps a brittle parser at the center of the pipeline. C is a different brittle parser. D abandons the inline-comment requirement."},{"id":"s5-03","scenario":"S5","domain":"D3","task":"3.6","select":1,"text":"The same Claude Code session generates a feature implementation and then reviews it before opening the PR. It consistently approves its own work, missing defects an independent reviewer catches. What is the correct architecture?","options":["Run the review in a separate, independent instance without the generator's reasoning context.","Add a system prompt instruction telling the session to review its own output adversarially.","Enable extended thinking on the review step so it reasons more carefully.","Have the session review the code a second time after a deliberate pause in the conversation."],"correct":[0],"explanation":"A session that generated code retains the reasoning that produced it and is unlikely to question its own decisions; an independent instance without that context catches subtle issues that self-review misses. B, C, and D all keep the review inside the session whose context is the problem."},{"id":"s5-04","scenario":"S5","domain":"D3","task":"3.6","select":1,"text":"Your PR review re-runs on every push. Developers complain that already-addressed findings reappear as fresh comments on each run. What is the fix?","options":["Include prior review findings in the context and instruct Claude to report only new or still-unaddressed issues.","Deduplicate comments in your posting script by hashing the comment text before posting.","Run the review only on the first push of a PR and skip subsequent commits.","Have reviewers resolve comment threads so the API filters them from the next run automatically."],"correct":[0],"explanation":"Passing prior findings into context and instructing the model to report only new or unaddressed issues solves the problem at the source. B fails as soon as wording shifts slightly. C means later commits go unreviewed. D describes behavior the API does not provide on its own."},{"id":"s5-05","scenario":"S5","domain":"D3","task":"3.6","select":1,"text":"Your nightly test-generation job produces tests that duplicate existing coverage, assert trivia, and ignore the team's fixture conventions. What is the highest-leverage change?","options":["Document testing standards, what makes a test valuable, and the available fixtures in CLAUDE.md, and pass existing test files in context.","Add a post-processing step that deletes generated tests whose assertions resemble existing ones.","Increase the temperature so generated tests explore less obvious cases.","Restrict generation to files with no existing tests at all."],"correct":[0],"explanation":"CLAUDE.md is the mechanism for giving CI-invoked Claude Code project context \u2014 testing standards, valuable-test criteria, fixture conventions \u2014 and supplying existing tests prevents duplicate scenarios. B is cleanup after the fact. D avoids the duplication problem by narrowing scope rather than fixing quality."},{"id":"s5-06","scenario":"S5","domain":"D4","task":"4.1","select":1,"text":"Your review prompt says \"check that comments are accurate.\" It flags every comment that is merely terse or slightly outdated in wording, and developers now ignore the comment category entirely. What phrasing fixes this?","options":["\"Flag a comment only when the behavior it claims contradicts what the code actually does.\"","\"Be conservative when flagging comments and only report high-confidence findings.\"","\"Flag comments that are inaccurate, but limit yourself to at most three per file.\"","\"Rate each comment's accuracy from 1 to 10 and flag any scoring below 4.\""],"correct":[0],"explanation":"Explicit categorical criteria \u2014 contradiction between claimed and actual behavior \u2014 define precisely what qualifies, which is what reduces false positives. Instructions to \"be conservative\" or report only high-confidence findings do not improve precision. C caps volume without improving which findings survive; D substitutes an uncalibrated self-score for a criterion."},{"id":"s5-07","scenario":"S5","domain":"D4","task":"4.1","select":1,"text":"Four review categories perform well; the naming-convention category has a false positive rate around 70% and developers have started dismissing all automated comments without reading them. You need to restore trust while you work on that prompt. What do you do?","options":["Temporarily disable the naming category in CI while you improve its criteria, leaving the four accurate categories running.","Keep all five categories but add a disclaimer that naming findings are experimental.","Keep all five and reduce overall comment volume by reporting only the top three findings per PR.","Disable all automated review until every category meets a precision target."],"correct":[0],"explanation":"A high false-positive category undermines confidence in the accurate ones, so it is switched off while the prompt is fixed and the trustworthy categories keep delivering value. B leaves the noise in place. C may drop accurate findings to make room. D throws away four working categories."},{"id":"s5-08","scenario":"S5","domain":"D4","task":"4.1","select":1,"text":"Severity labels are inconsistent: the same class of unvalidated input is \"critical\" in one review and \"minor\" in another. The prompt currently defines severities as \"critical, major, minor \u2014 use your judgment.\" What is the fix?","options":["Define explicit severity criteria with concrete code examples illustrating each level.","Reduce to two severities, blocking and non-blocking, to cut the classification space.","Have a second pass re-rank all findings after the first pass produces them.","Ask the model to output a numeric risk score and derive severity from thresholds."],"correct":[0],"explanation":"Consistent classification comes from explicit criteria anchored to concrete code examples for each severity level. B reduces the number of inconsistent buckets without making the boundary principled. C adds a pass that inherits the same vague definitions. D relies on an uncalibrated numeric self-assessment."},{"id":"s5-09","scenario":"S5","domain":"D4","task":"4.2","select":1,"text":"Your review output is accurate but inconsistently shaped: sometimes a paragraph, sometimes a bullet list, sometimes with a suggested fix and sometimes not. You need location, issue, severity, and suggested fix every time. Detailed format instructions have not worked. What next?","options":["Add few-shot examples demonstrating the exact output format, including the fields you require.","Restate the format instructions in both the system prompt and the user message.","Post-process the output with a formatter that reshapes whatever the model produces.","Lower max_tokens so the model has no room for discursive prose."],"correct":[0],"explanation":"Few-shot examples are the most effective technique for consistent formatting when detailed instructions alone have failed. B repeats what did not work. C cannot add a suggested fix the model never generated. D truncates rather than shapes."},{"id":"s5-10","scenario":"S5","domain":"D4","task":"4.2","select":1,"text":"Your reviewer flags a deliberate team pattern \u2014 direct database access inside a specific set of migration scripts \u2014 as an architecture violation. You want it to stop flagging that pattern without becoming blind to genuine layering violations elsewhere. What works best?","options":["Provide few-shot examples contrasting the acceptable migration-script pattern with genuine layering violations, so the model generalizes the distinction.","Add a rule excluding any file under the migrations directory from architecture checks.","Add \"do not flag direct database access\" to the review prompt.","Reduce the severity of all architecture findings so they no longer block merges."],"correct":[0],"explanation":"Few-shot examples that distinguish acceptable patterns from genuine issues reduce false positives while letting the model generalize to novel cases. B is a blunt path exclusion that hides real violations in those files. C over-generalizes to the entire codebase. D suppresses the signal instead of improving it."},{"id":"s5-11","scenario":"S5","domain":"D4","task":"4.2","select":1,"text":"Test-generation output is strong on happy paths but consistently misses branch-level gaps, such as an else clause with no coverage or an exception path never exercised. Instructions to \"cover edge cases\" have not helped. What is the most effective technique?","options":["Provide two to four few-shot examples showing branch-level coverage gaps being identified and the tests written for them.","Run a coverage tool first and pass the uncovered line numbers into the prompt.","Ask for twice as many tests per file so the extra volume reaches the uncovered branches.","Instruct the model to enumerate every conditional in the file before writing any tests."],"correct":[0],"explanation":"Few-shot examples demonstrate ambiguous-case handling \u2014 here, what a branch-level gap looks like and how to test it \u2014 in a way that generalizes to novel code. B is a strong complementary technique but supplies data rather than teaching the judgment the model is missing. C adds volume, not discrimination."},{"id":"s5-12","scenario":"S5","domain":"D4","task":"4.5","select":1,"text":"Two Claude-powered workflows are under cost review: a pre-merge check developers wait on, and a weekly architecture audit reviewed on Monday mornings. Your manager wants both moved to the Message Batches API for the 50% saving. How do you respond?","options":["Move the weekly audit to batch; keep the pre-merge check synchronous because batch has no latency guarantee.","Move both, polling for completion, since batches usually finish much faster than the stated window.","Keep both synchronous, because batch results cannot be reliably matched back to their requests.","Move both, with a fallback to synchronous calls if a batch has not completed within ten minutes."],"correct":[0],"explanation":"Batch offers 50% savings with a processing window of up to 24 hours and no latency SLA \u2014 unsuitable for a blocking pre-merge check, ideal for a weekly audit. B leans on typical-case behavior for a blocking workflow. C is wrong: custom_id correlates requests and responses. D pays for both paths to solve a problem that disappears with correct workload matching."},{"id":"s5-13","scenario":"S5","domain":"D4","task":"4.5","select":1,"text":"You batch-submitted 400 files for nightly analysis. Nine failed because they exceeded the context limit. What is the correct recovery?","options":["Identify the nine by custom_id and resubmit only those, chunked to fit within the limit.","Resubmit the full batch of 400 with chunking applied uniformly to every file.","Process the nine synchronously in the morning, since batch clearly cannot handle them.","Increase max_tokens on the nine and resubmit them unchanged."],"correct":[0],"explanation":"custom_id correlates batch requests with responses, so failures are identified precisely and only they are resubmitted with the modification the failure calls for \u2014 chunking, for oversized inputs. B pays for 391 successful analyses twice. D confuses output token limits with input context limits."},{"id":"s5-14","scenario":"S5","domain":"D4","task":"4.5","select":1,"text":"Downstream consumers require analysis results within 30 hours of a document arriving. Batch processing may take up to 24 hours. How often must you submit batches to guarantee the SLA?","options":["Every 4 hours, so worst-case queue wait plus worst-case processing stays within 30 hours.","Every 24 hours, since each batch completes within the 24-hour window.","Every 30 hours, matching the SLA exactly.","Every 6 hours, giving a 24-hour buffer against processing time."],"correct":[0],"explanation":"A document can arrive just after a submission, so it waits a full submission interval before entering a batch, then up to 24 hours to process. With a 4-hour cadence the worst case is 4 + 24 = 28 hours, inside the SLA; a 6-hour cadence gives 30 hours exactly, leaving no margin."},{"id":"s5-15","scenario":"S5","domain":"D4","task":"4.5","select":1,"text":"You are about to batch-process 5,000 legacy documents with a new extraction prompt you have not used at this scale. What should you do first?","options":["Refine the prompt against a small sample until first-pass success is high, then submit the full batch.","Submit all 5,000 immediately, since batch is cheap and failures can be resubmitted.","Split into fifty batches of 100 and refine the prompt between each batch.","Run all 5,000 synchronously once to establish a quality baseline, then move to batch."],"correct":[0],"explanation":"Refining on a sample before batching large volumes maximizes first-pass success and avoids the cost of iterative resubmission. B risks 5,000 low-quality results. C is a reasonable fallback but pays 24-hour latency fifty times over. D discards the cost saving entirely."},{"id":"s5-16","scenario":"S5","domain":"D4","task":"4.6","select":1,"text":"A PR touches 14 files. Your single-pass review gives detailed feedback on some files and superficial comments on others, and flags a pattern in one file that it approves in another. How should you restructure it?","options":["Split into per-file passes for local issues, plus a separate integration pass examining cross-file data flow.","Run the same full-PR review three times and report only findings that appear in at least two runs.","Move to a model with a larger context window so all 14 files fit comfortably.","Require developers to split PRs into batches of no more than four files."],"correct":[0],"explanation":"Inconsistent depth and contradictory findings across files are attention dilution, which per-file passes plus a dedicated integration pass address directly. B suppresses genuine bugs that are only caught intermittently. C misreads an attention problem as a capacity problem. D shifts the burden to developers."},{"id":"s5-17","scenario":"S5","domain":"D4","task":"4.6","select":1,"text":"You have limited senior-reviewer capacity and want to route only uncertain automated findings to human eyes. What should the review pass produce?","options":["Self-reported confidence alongside each finding, used to route low-confidence items to human review.","A single overall confidence score for the review as a whole.","Findings sorted by severity, with humans reviewing everything above major.","Findings with no confidence signal, since model self-assessment is never reliable."],"correct":[0],"explanation":"Verification passes where the model self-reports confidence per finding enable calibrated routing of limited review capacity. B is too coarse to route individual findings. C routes by impact rather than uncertainty, which is a different question. D overstates the concern \u2014 self-reported confidence is unreliable as an autonomous escalation trigger, but usable for prioritizing human attention."},{"id":"s6-01","scenario":"S6","domain":"D4","task":"4.3","select":1,"text":"Your pipeline asks the model to \"respond with JSON matching this shape\" and then json.loads() the reply. Roughly 3% of responses fail to parse \u2014 trailing commentary, a stray code fence, an unescaped quote. What eliminates this class of failure?","options":["Define the extraction as a tool with a JSON schema and read the structured data from the tool_use response.","Add \"return only valid JSON with no other text\" to the prompt and strip code fences before parsing.","Wrap json.loads() in a retry that reprompts on parse failure.","Lower the temperature so the model produces more deterministic formatting."],"correct":[0],"explanation":"Tool use with a JSON schema guarantees schema-compliant structured output and eliminates JSON syntax errors entirely. B and C reduce the frequency of a problem the tool-use path removes by construction. D does not guarantee valid syntax."},{"id":"s6-02","scenario":"S6","domain":"D4","task":"4.3","select":1,"text":"After moving to tool_use with a strict schema, zero responses fail schema validation \u2014 but auditors find invoices where line items sum to $4,180 while total reads $4,810, and one where the vendor's address landed in the customer field. What does this tell you?","options":["Strict schemas eliminate syntax errors but not semantic errors, so you need semantic validation on top.","The schema is under-specified and needs stricter type constraints on the numeric fields.","The model is not receiving enough of the document; increase the input window.","tool_choice should be set to a forced tool rather than \"any\" to improve extraction fidelity."],"correct":[0],"explanation":"A strict schema guarantees the shape of the output, not the truth of its contents \u2014 values that do not sum and values in the wrong field are semantic errors that only semantic validation catches. No type constraint expresses \"line items must sum to total\" (B), and tool_choice governs whether and which tool is called, not extraction accuracy (D)."},{"id":"s6-03","scenario":"S6","domain":"D4","task":"4.3","select":1,"text":"Your invoice schema marks purchase_order_number as required. About a third of your invoices genuinely have no PO number, and for those the model returns plausible-looking invented values. What is the correct schema change?","options":["Make the field optional or nullable so the model can return null rather than fabricating a value.","Keep it required and add a prompt instruction to return the string \"N/A\" when absent.","Keep it required and validate the returned value against your PO registry, rejecting unknown numbers.","Keep it required and add few-shot examples showing invoices without PO numbers."],"correct":[0],"explanation":"A required field pressures the model to produce something, so fields that may legitimately be absent are declared optional or nullable. B works around the constraint with a magic string that downstream consumers must special-case. C detects fabrication after the fact and fails on legitimate new POs."},{"id":"s6-04","scenario":"S6","domain":"D4","task":"4.3","select":1,"text":"Your document_type enum has eight values. New document types keep appearing, and the model forces them into the closest existing value, corrupting downstream routing. What schema pattern handles this?","options":["Add an \"other\" enum value paired with a free-text detail field, and an \"unclear\" value for genuinely ambiguous documents.","Remove the enum and accept any free-text document type string.","Expand the enum to thirty values covering every type you can anticipate.","Keep the enum and add a separate boolean flagging low confidence in the classification."],"correct":[0],"explanation":"The \"other\" plus detail-string pattern keeps the enum useful for known types while giving unanticipated ones somewhere honest to go, and \"unclear\" covers ambiguity. B loses the normalization the enum provides. C is guesswork that will be wrong again. D flags uncertainty without giving the value anywhere correct to land."},{"id":"s6-05","scenario":"S6","domain":"D4","task":"4.3","select":1,"text":"Documents arrive as a mixed stream of invoices, purchase orders, and credit memos, and you have a distinct extraction schema for each. You need the model to always commit to one of them rather than replying in prose. Which tool_choice setting fits?","options":["\"any\", which requires a tool call but lets the model select which extraction schema applies.","\"auto\", which lets the model call a tool or answer in text as it judges appropriate.","A forced tool such as {\"type\": \"tool\", \"name\": \"extract_invoice\"}, applied to every document.","\"auto\", combined with a prompt instruction never to reply in prose."],"correct":[0],"explanation":"\"any\" guarantees a tool call while leaving the choice of tool to the model, which is exactly right when the document type is unknown but structured output is mandatory. \"auto\" permits a text reply (B, D). Forcing a specific tool (C) would run the invoice schema against purchase orders."},{"id":"s6-06","scenario":"S6","domain":"D4","task":"4.3","select":1,"text":"Your enrichment step needs the document's metadata block extracted before any other extraction runs, because enrichment depends on the issuer ID. How do you guarantee the ordering?","options":["Force the first call with tool_choice {\"type\": \"tool\", \"name\": \"extract_metadata\"}, then run subsequent steps in follow-up turns.","Set tool_choice to \"any\" and list extract_metadata first in the tools array.","Describe the required order in the system prompt and set tool_choice to \"auto\".","Merge metadata extraction and enrichment into a single tool so ordering cannot be violated."],"correct":[0],"explanation":"Forced tool selection guarantees a specific tool runs first; the remaining steps then proceed in follow-up turns. B leaves the choice to the model, and array order is not a guarantee. C is prompt-based, therefore probabilistic. D merges two concerns and gives up the separate schemas."},{"id":"s6-07","scenario":"S6","domain":"D4","task":"4.4","select":1,"text":"Pydantic validation rejects an extraction because a date came back as \"03/04/2026\" where the schema expects ISO 8601. What is the most effective retry?","options":["Send a follow-up request containing the original document, the failed extraction, and the specific validation error.","Re-send the original request unchanged, since the failure is likely to be non-deterministic.","Send only the failed extraction and the validation error, omitting the document to save tokens.","Parse and coerce the date in your own code and skip the retry entirely."],"correct":[0],"explanation":"Retry with error feedback means supplying the document, the failed output, and the specific error so the model can self-correct against the source. C is cheaper but strips the ground truth needed to correct the value. D is tempting for dates, but \"03/04/2026\" is ambiguous between conventions and only the document disambiguates it."},{"id":"s6-08","scenario":"S6","domain":"D4","task":"4.4","select":1,"text":"One document fails validation because contract_end_date is null and your schema requires it. Inspection shows the date appears only in a separate amendment PDF that was never supplied. Your pipeline has retried it four times. What should it do?","options":["Stop retrying and route the document for human handling \u2014 retries cannot recover information absent from the source.","Retry with an instruction to search the document more carefully for the date.","Retry with a higher temperature to encourage a different reading of the document.","Retry with the field made optional so validation passes and the pipeline continues."],"correct":[0],"explanation":"Retries fix format and structural errors; they cannot conjure information that is not in the supplied source. Recognizing this class saves cost and prevents fabrication \u2014 B and C both invite an invented date. D changes the contract globally to work around one document."},{"id":"s6-09","scenario":"S6","domain":"D4","task":"4.4","select":1,"text":"You want the extraction itself to surface arithmetic inconsistencies in invoices rather than discovering them in a downstream audit. What schema design achieves this?","options":["Extract calculated_total alongside stated_total and add a conflict_detected boolean for inconsistent source data.","Add a post-extraction validator in your pipeline that recomputes the total and rejects mismatches.","Instruct the model in the prompt to correct any total that does not match the line items.","Require the model to output only line items and compute the total yourself."],"correct":[0],"explanation":"Self-correcting validation flows have the model report both the stated and derived values with an explicit conflict flag, so the discrepancy is visible in the extraction rather than inferred later. B is a reasonable safety net but does not capture what the document actually stated versus what it implies. C silently rewrites source data, destroying the audit trail."},{"id":"s6-10","scenario":"S6","domain":"D4","task":"4.2","select":1,"text":"Extraction is reliable on your two most common invoice layouts and poor on the rest: fields come back null for documents where the information is clearly present but presented as a narrative paragraph or an unlabeled table. What is the most effective intervention?","options":["Add few-shot examples showing correct extraction from the varied layouts, including narrative and unlabeled-table forms.","Add a prompt instruction to look carefully throughout the document before returning null.","Pre-classify each document by layout and route it to a layout-specific prompt.","Convert every document to a normalized text layout before extraction."],"correct":[0],"explanation":"Few-shot examples covering varied document structures are the standard remedy for empty or null extraction of fields that are present but unusually presented. B restates the goal. C and D are heavier engineering that may be justified eventually, but neither is the first move when examples address the gap directly."},{"id":"s6-11","scenario":"S6","domain":"D5","task":"5.5","select":1,"text":"Extraction accuracy is 97% overall and leadership wants to drop human review. Before agreeing, what analysis do you run?","options":["Break accuracy down by document type and by field to confirm no segment is performing materially worse than the aggregate.","Re-measure on a larger sample to tighten the confidence interval around 97%.","Compare the 97% against the error rate of the human reviewers it would replace.","Track the aggregate weekly for a quarter to confirm the number is stable."],"correct":[0],"explanation":"An aggregate can conceal a document type or field performing far worse than the headline number, so segmented analysis comes before automating away review. B sharpens a figure that may be hiding the problem. C is a fair benchmark question but does not surface the segment risk."},{"id":"s6-12","scenario":"S6","domain":"D5","task":"5.5","select":1,"text":"You have automated everything the model marks high-confidence. You need ongoing assurance that this tier is not silently degrading or hitting new error patterns. What do you implement?","options":["Stratified random sampling of high-confidence extractions, reviewed on an ongoing basis to measure error rate and detect novel patterns.","A rule that re-routes any high-confidence extraction to review when a downstream system rejects it.","A monthly re-run of the original validation set to confirm accuracy has not moved.","An alert when the proportion of extractions marked high-confidence changes by more than 5%."],"correct":[0],"explanation":"Stratified random sampling of the automated tier is what measures its true error rate and surfaces error types you have not seen before. B only catches failures that happen to break something downstream. C re-tests known cases and cannot reveal novel patterns. D monitors a proxy."},{"id":"s6-13","scenario":"S6","domain":"D5","task":"5.5","select":1,"text":"You have the model emit a field-level confidence score and plan to auto-approve anything above 0.8. How should the threshold be set?","options":["Calibrate it against a labeled validation set, measuring actual accuracy at each confidence level.","Set it at 0.8 initially and adjust based on reviewer complaints about workload.","Set it so that the resulting review volume matches available reviewer capacity.","Use the model's mean confidence across a sample as the threshold."],"correct":[0],"explanation":"Raw model confidence is not inherently calibrated, so a labeled validation set is required to learn what a given score actually implies about accuracy. C sets the threshold from staffing rather than risk. D is arbitrary \u2014 a mean says nothing about the accuracy at that level."},{"id":"s6-14","scenario":"S6","domain":"D5","task":"5.5","select":1,"text":"A scanned contract is partly illegible and states the renewal term as both 12 months in one clause and 24 months in another. The model returns a value with moderate confidence. What should the pipeline do?","options":["Route it to human review, since both low model confidence and contradictory source content are review triggers.","Accept the extraction and flag the document for re-scanning at higher resolution.","Retry the extraction with the conflicting clauses highlighted in the prompt.","Return null for the renewal term and let the downstream system handle the missing value."],"correct":[0],"explanation":"Low model confidence and ambiguous or contradictory source documents are both grounds for routing to human review, and this document has both. C cannot resolve a genuine contradiction in the source, no matter how it is prompted. D discards information a reviewer could reconcile."},{"id":"s6-15","scenario":"S6","domain":"D5","task":"5.1","select":1,"text":"You aggregate twelve document analyses into one prompt for a summary pass. Findings from documents in the middle of the input are consistently underrepresented in the output, while the first and last two are covered well. What mitigates this?","options":["Place a key-findings summary at the beginning of the input and organize the detailed results under explicit section headers.","Reorder the documents so the most important ones sit at the beginning and end.","Split into twelve separate summary calls and concatenate the results.","Repeat the full set of documents twice in the prompt so middle content also appears near an edge."],"correct":[0],"explanation":"This is the lost-in-the-middle effect, mitigated by front-loading a key-findings summary and giving detailed content explicit structural markers. B helps the documents you guessed were important and leaves the rest exposed. C loses cross-document synthesis. D doubles cost and does not reliably fix position effects."},{"id":"s6-16","scenario":"S6","domain":"D5","task":"5.1","select":1,"text":"A downstream synthesis agent has a tight context budget. The upstream analysis agent currently sends it full document text plus its own reasoning chain for each document. What change fits the budget best?","options":["Have the upstream agent return structured data \u2014 key facts, citations, relevance scores \u2014 instead of verbose content and reasoning.","Truncate each upstream output to a fixed character limit before passing it on.","Pass the documents to synthesis and let it decide what to read.","Increase the synthesis agent's context window and keep the current output format."],"correct":[0],"explanation":"When a downstream agent has a limited context budget, upstream agents should return structured key facts, citations, and relevance scores rather than verbose content and reasoning chains. B truncates arbitrarily and will cut relevant material. C moves the entire budget problem downstream."},{"id":"sup-01","scenario":"S2","domain":"D3","task":"3.3","select":1,"text":"Test files live beside the code they test \u2014 Button.test.tsx next to Button.tsx \u2014 so they are scattered across dozens of directories. You need one set of testing conventions applied automatically whenever any test file is edited. What is the most maintainable mechanism?","options":["A file in .claude/rules/ with YAML frontmatter specifying paths such as [\"**/*.test.tsx\"].","A CLAUDE.md in each directory that contains test files, carrying the testing conventions.","A testing section in the root CLAUDE.md, relying on the model to recognize when it applies.","A .claude/skills/ entry for test writing that developers invoke before editing tests."],"correct":[0],"explanation":"Glob-pattern rules in .claude/rules/ apply conventions by file type regardless of directory, which is exactly what scattered test files need. B requires a file in every directory and drifts. C depends on inference rather than matching. D requires manual invocation, so it is not automatic."},{"id":"sup-02","scenario":"S4","domain":"D3","task":"3.3","select":1,"text":"All your Terraform lives under terraform/. You want naming and tagging conventions loaded only when those files are being edited, and never during application work. Which frontmatter do you write?","options":["paths: [\"terraform/**/*\"] in a .claude/rules/ file.","A terraform/CLAUDE.md, which is equivalent and simpler.","paths: [\"*.tf\"] in the root CLAUDE.md frontmatter.","An allowed-tools restriction on a Terraform skill, scoped to the directory."],"correct":[0],"explanation":"Path-scoped rules load only when matching files are edited, keeping irrelevant context and token usage out of unrelated sessions. B is a legitimate alternative when conventions map cleanly to one directory, but it is directory-bound and does not express a glob; the rules mechanism is the general answer and the one being tested here. C puts frontmatter in a file that does not use it."},{"id":"sup-03","scenario":"S5","domain":"D3","task":"3.3","select":1,"text":"Your monorepo has conventions that apply to migration scripts wherever they appear, plus different conventions for anything under services/payments/. What is the correct combination?","options":["Two rules files: one path-scoped to a migration glob, one scoped to the payments service path.","One rules file listing both sets of conventions under separate headers.","A rules file for migrations and a directory CLAUDE.md for payments, since payments is a single subtree.","Both sets in the root CLAUDE.md, since rules files cannot express more than one pattern."],"correct":[0],"explanation":"Each concern gets its own path-scoped rules file so each loads only when relevant. B loads payments conventions during migration work and vice versa. C is workable but mixes two mechanisms for no benefit. D is false \u2014 you may have as many path-scoped rules files as you need."},{"id":"sup-04","scenario":"S5","domain":"D1","task":"1.6","select":1,"text":"Your CI review currently sends all changed files to one prompt and asks for security, performance, and consistency feedback in a single pass. Reviews are uneven. Which decomposition matches this workload?","options":["Prompt chaining: analyze each file individually, then run a dedicated cross-file integration pass.","Dynamic decomposition, generating a review plan per PR based on what the diff contains.","One subagent per review aspect, each seeing the full diff, with no integration step.","A single pass on a larger-context model, with an instruction to give equal attention to every file."],"correct":[0],"explanation":"The review aspects are known in advance and repeat every run, which is the prompt-chaining case: fixed sequential passes plus a cross-file integration pass. B's adaptivity buys nothing when the aspects never change. C omits the integration pass. D restates the failing approach with more capacity."},{"id":"sup-05","scenario":"S6","domain":"D1","task":"1.1","select":1,"text":"Your extraction agent uses tools to fetch reference data mid-extraction. The loop terminates as soon as the response contains any text block, so extractions that begin with a brief plan before calling a tool are cut short. What is the correct termination condition?","options":["Terminate only when stop_reason is \"end_turn\"; text blocks may accompany tool_use and are not a completion signal.","Terminate when the response contains a text block and no tool_use block.","Terminate when two consecutive iterations produce no new tool calls.","Terminate when the extraction schema has been fully populated."],"correct":[0],"explanation":"Checking for assistant text content as a completion indicator is a named anti-pattern \u2014 a response can contain both narration and a tool call. stop_reason is the authoritative signal. B is a partial reimplementation of what stop_reason already tells you; C and D invent heuristics on top of a reliable field."},{"id":"sup-06","scenario":"S6","domain":"D1","task":"1.4","select":1,"text":"Extracted invoices above $50,000 must be countersigned by a finance reviewer before they enter the payables system. Prompt instructions to pause on large invoices are honored most but not all of the time. What do you implement?","options":["A programmatic gate that blocks the submit_to_payables call for amounts above the threshold and routes the record to the review queue.","A stronger system prompt rule with a worked example of a $60,000 invoice being held.","A daily reconciliation job that flags any payable above $50,000 that lacks a countersignature.","A confidence threshold that holds any extraction the model is less than 95% confident about."],"correct":[0],"explanation":"A control that must hold every time is implemented programmatically, not by instruction. B is the approach that already fails at a non-zero rate. C detects violations after the payment path has been entered. D routes on uncertainty, which is unrelated to the amount-based policy."},{"id":"sup-07","scenario":"S1","domain":"D1","task":"1.2","select":1,"text":"A support request needs a billing lookup, a shipping check, and a warranty check. Currently each specialized agent calls the next directly, passing along whatever it thinks is relevant. Failures are hard to trace and one agent's malformed output silently corrupts the next. What is the correct structure?","options":["Route all inter-agent communication through the coordinator, which handles error handling, information routing, and observability.","Have each agent validate its predecessor's output against a schema before proceeding.","Have each agent write its output to a shared store that the next agent reads.","Collapse the three agents into one with all the tools, removing the handoffs."],"correct":[0],"explanation":"Hub-and-spoke means the coordinator manages all inter-subagent communication, which gives you one place for error handling, routing, and observability. B patches the symptom while keeping the direct-chain topology. C is still peer-to-peer with extra indirection. D over-provisions one agent and abandons specialization."},{"id":"sup-08","scenario":"S1","domain":"D1","task":"1.4","select":1,"text":"When your agent escalates, the human agent receives only the conversation transcript and spends several minutes reconstructing what happened. What should the escalation payload contain?","options":["A structured handoff summary: customer ID, root cause analysis, amounts involved, what was attempted, and a recommended action.","The full transcript plus every raw tool result, so the human has complete information.","A one-line reason code drawn from a fixed taxonomy of escalation triggers.","The customer's own description of the problem, unedited, so the human forms an independent view."],"correct":[0],"explanation":"Structured handoff protocols carry customer details, root cause, and recommended action precisely so the receiving human does not have to reconstruct the case. B is what they already have and it is the problem. C is too thin to act on. D discards everything the agent learned."},{"id":"sup-09","scenario":"S3","domain":"D1","task":"1.5","select":1,"text":"Three research tools return relevance as a 0\u20131 float, a 1\u2013100 integer, and a three-value string enum respectively. The synthesis agent ranks findings inconsistently as a result. Where does the normalization belong?","options":["In a PostToolUse hook that converts all relevance values to one scale before results reach the model.","In the synthesis agent's system prompt, documenting each scale and how to compare them.","In each subagent, which should convert its own tool outputs before returning them.","In the coordinator, which should re-rank all findings itself before invoking synthesis."],"correct":[0],"explanation":"PostToolUse hooks intercept and normalize heterogeneous tool output before the model reasons about it, which keeps the conversion deterministic and in one place. B asks the model to do unit conversion on every comparison. C spreads the same logic across every subagent. D makes the coordinator do work that belongs at the tool boundary."},{"id":"sup-10","scenario":"S3","domain":"D5","task":"5.4","select":1,"text":"Your research pipeline crashes four hours into a long run and loses everything. You need to be able to resume rather than restart. What design supports this?","options":["Have each agent export structured state to a known location and have the coordinator load a manifest on resume, injecting recovered state into agent prompts.","Increase checkpoint frequency by having the coordinator summarize progress into its own context every ten minutes.","Persist the coordinator's full conversation history to disk and replay it on restart.","Run each subagent in a separate process so a crash in one does not take down the others."],"correct":[0],"explanation":"Crash recovery uses structured state exports plus a coordinator-loaded manifest that reinjects state into agent prompts on resume. B keeps everything in volatile context. C replays a transcript rather than restoring structured state, and is expensive. D limits the blast radius but does not enable resumption."},{"id":"sup-11","scenario":"S2","domain":"D3","task":"3.5","select":1,"text":"A code review surfaces four issues in one module. Two are independent typo-level fixes; the other two interact \u2014 changing the retry policy affects how the timeout should be configured. How should you feed these back?","options":["Send the two interacting issues together in one detailed message, and handle the two independent ones separately.","Send all four in one message so the model has full context on the module.","Send all four sequentially, one per message, to keep each iteration focused.","Send the two independent ones first to build momentum, then the interacting pair."],"correct":[0],"explanation":"Interacting problems are addressed together in a single detailed message so the fixes are designed against each other; independent problems can be handled sequentially. B and C each apply one strategy uniformly to a mixed set. D orders the work without matching strategy to problem type."},{"id":"sup-12","scenario":"S4","domain":"D3","task":"3.2","select":1,"text":"You are writing a /new-endpoint skill that scaffolds files. You want it to be unable to delete or overwrite anything outside the files it creates, even if a prompt tries to push it further. Which frontmatter option enforces that?","options":["allowed-tools, restricting the skill to the specific file operations it needs.","context: fork, so any destructive action is confined to the isolated subagent.","argument-hint, so the developer must confirm the target path before the skill runs.","Placing the skill in .claude/commands/ instead, since commands cannot perform destructive operations."],"correct":[0],"explanation":"allowed-tools in skill frontmatter restricts tool access during execution, which is the mechanism for preventing destructive actions. context: fork isolates context, not permissions \u2014 a forked subagent can still delete files. C prompts for a parameter. D asserts a restriction that does not exist."}];
+/* ---------------------- */
+
+const EXAM_ITEMS = BP.exam.items;
+const EXAM_SECONDS = BP.exam.minutes * 60;
+const STORE = 'ccarf-practice-v2';
+
+let history = {};
+try { history = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ history = {}; }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(history)); }catch(e){} }
+
+let mode = 'practice';
+let selDomains = new Set(Object.keys(BP.domains));
+let selScenarios = new Set(Object.keys(BP.scenarios));
+let session = [], idx = 0, picks = [], answered = false, backfilled = 0;
+let timer = null, secs = 0;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const eq = (a,b) => a.length===b.length && a.every(x=>b.includes(x));
+
+/* ---------- setup ---------- */
+$('qCount').textContent = QUESTIONS.length;
+$('gv').textContent = BP.exam.guide_version;
+
+function chipRow(host, source, selected, counter){
+  host.innerHTML = '';
+  Object.keys(source).forEach(k=>{
+    const n = QUESTIONS.filter(q=>counter(q)===k).length;
+    const el = document.createElement('div');
+    el.className = 'chip' + (selected.has(k) ? ' active' : '');
+    el.innerHTML = `${k} · ${source[k].name}<span class="n">${n}</span>`;
+    el.onclick = ()=>{
+      if(selected.size === Object.keys(source).length) { selected.clear(); selected.add(k); }
+      else if(selected.has(k)) { selected.delete(k); if(!selected.size) Object.keys(source).forEach(x=>selected.add(x)); }
+      else selected.add(k);
+      renderChips();
+    };
+    host.appendChild(el);
+  });
+}
+function renderChips(){
+  chipRow($('domainChips'), BP.domains, selDomains, q=>q.domain);
+  chipRow($('scenarioChips'), BP.scenarios, selScenarios, q=>q.scenario);
+}
+renderChips();
+
+function setMode(m){
+  mode = m;
+  $('modePractice').classList.toggle('selected', m==='practice');
+  $('modeExam').classList.toggle('selected', m==='exam');
+  $('filters').classList.toggle('hidden', m==='exam');
+  $('examBlurb').classList.toggle('hidden', m!=='exam');
+  $('modeHint').textContent = m==='practice'
+    ? 'Immediate explanations, no clock'
+    : `${EXAM_ITEMS} items · ${BP.exam.minutes} min`;
+}
+$('modePractice').onclick = ()=>setMode('practice');
+$('modeExam').onclick = ()=>setMode('exam');
+setMode('practice');
+
+/* ---------- draw ---------- */
+function domainQuota(){
+  // largest-remainder apportionment of EXAM_ITEMS across domain weights
+  const ks = Object.keys(BP.domains);
+  const raw = ks.map(k => EXAM_ITEMS * BP.domains[k].weight / 100);
+  const base = raw.map(Math.floor);
+  let rem = EXAM_ITEMS - base.reduce((a,b)=>a+b,0);
+  const order = ks.map((k,i)=>[i, raw[i]-base[i]]).sort((a,b)=>b[1]-a[1]);
+  for(let i=0;i<rem;i++) base[order[i][0]]++;
+  const out = {}; ks.forEach((k,i)=>out[k]=base[i]);
+  return out;
+}
+
+function buildExam(){
+  const scenarios = shuffle(Object.keys(BP.scenarios)).slice(0, BP.exam.scenarios_drawn);
+  const quota = domainQuota();
+  const picked = [], used = new Set();
+  backfilled = 0;
+
+  Object.keys(quota).forEach(d=>{
+    const inScen = shuffle(QUESTIONS.filter(q=>q.domain===d && scenarios.includes(q.scenario)));
+    const outScen = shuffle(QUESTIONS.filter(q=>q.domain===d && !scenarios.includes(q.scenario)));
+    // prefer objectives you've done worst on, then unseen, then the rest
+    const rank = q => { const h = history[q.id]; if(!h) return -1; return h.correct / h.seen; };
+    inScen.sort((a,b)=>rank(a)-rank(b));
+    let need = quota[d];
+    for(const q of inScen){ if(!need) break; picked.push(q); used.add(q.id); need--; }
+    for(const q of outScen){ if(!need) break; picked.push(q); used.add(q.id); need--; backfilled++; }
+  });
+  return { items: shuffle(picked), scenarios };
+}
+
+function buildPractice(){
+  const pool = QUESTIONS.filter(q=>selDomains.has(q.domain) && selScenarios.has(q.scenario));
+  return { items: shuffle(pool), scenarios: [...selScenarios] };
+}
+
+/* ---------- run ---------- */
+$('startBtn').onclick = ()=>{
+  const built = mode==='exam' ? buildExam() : buildPractice();
+  if(!built.items.length){ alert('No questions match that filter.'); return; }
+  session = built.items; idx = 0;
+  $('setupView').classList.add('hidden');
+  $('summaryView').classList.add('hidden');
+  $('quizView').classList.remove('hidden');
+
+  if(mode==='exam'){
+    secs = EXAM_SECONDS;
+    tick();
+    timer = setInterval(()=>{ secs--; tick(); if(secs<=0){ clearInterval(timer); finish(); } }, 1000);
+  } else {
+    $('timerDisplay').textContent = '';
+  }
+  render();
 };
 
-const QUESTIONS = [
-  // ---- From the official exam guide (Customer Support scenario) ----
-  {
-    id: 'g1', domain: 'D1',
-    text: "Production data shows that in 12% of cases, your agent skips get_customer entirely and calls lookup_order using only the customer's stated name, occasionally leading to misidentified accounts and incorrect refunds. What change would most effectively address this reliability issue?",
-    options: [
-      "Add a programmatic prerequisite that blocks lookup_order and process_refund calls until get_customer has returned a verified customer ID.",
-      "Enhance the system prompt to state that customer verification via get_customer is mandatory before any order operations.",
-      "Add few-shot examples showing the agent always calling get_customer first, even when customers volunteer order details.",
-      "Implement a routing classifier that analyzes each request and enables only the subset of tools appropriate for that request type.",
-    ],
-    correct: 0,
-    explanation: "When a specific tool sequence is required for critical business logic, programmatic enforcement provides deterministic guarantees that prompt-based approaches cannot. Options B and C rely on probabilistic LLM compliance, insufficient when errors have financial consequences. Option D addresses tool availability, not tool ordering.",
-  },
-  {
-    id: 'g2', domain: 'D2',
-    text: 'Production logs show the agent frequently calls get_customer when users ask about orders (e.g., "check my order #12345"), instead of calling lookup_order. Both tools have minimal descriptions and accept similar identifier formats. What\'s the most effective first step to improve tool selection reliability?',
-    options: [
-      "Add few-shot examples to the system prompt demonstrating correct tool selection patterns.",
-      "Expand each tool's description to include input formats, example queries, edge cases, and boundaries explaining when to use it versus similar tools.",
-      "Implement a routing layer that parses user input before each turn and pre-selects the appropriate tool.",
-      "Consolidate both tools into a single lookup_entity tool that internally determines which backend to query.",
-    ],
-    correct: 1,
-    explanation: "Tool descriptions are the primary mechanism LLMs use for tool selection. Minimal descriptions leave the model without the context to differentiate similar tools. Few-shot examples (A) add overhead without fixing the root cause; a routing layer (C) bypasses natural language understanding; consolidating tools (D) is valid but more effort than a first step warrants.",
-  },
-  {
-    id: 'g3', domain: 'D5',
-    text: "Your agent achieves 55% first-contact resolution, well below the 80% target. Logs show it escalates straightforward cases while attempting to autonomously handle complex situations requiring policy exceptions. What's the most effective way to improve escalation calibration?",
-    options: [
-      "Add explicit escalation criteria to your system prompt with few-shot examples demonstrating when to escalate versus resolve autonomously.",
-      "Have the agent self-report a confidence score before each response and route to humans below a threshold.",
-      "Deploy a separate classifier model trained on historical tickets to predict which requests need escalation.",
-      "Implement sentiment analysis to detect customer frustration and automatically escalate on negative sentiment.",
-    ],
-    correct: 0,
-    explanation: "Explicit escalation criteria with few-shot examples directly addresses unclear decision boundaries — the root cause — and is the proportionate first response. Self-reported confidence (B) is poorly calibrated; a separate classifier (C) is over-engineered before prompt optimization is tried; sentiment (D) doesn't correlate with case complexity.",
-  },
-  // ---- From the guide (Code Generation scenario) ----
-  {
-    id: 'g4', domain: 'D3',
-    text: "You want to create a custom /review slash command available to every developer when they clone or pull the repository. Where should you create this command file?",
-    options: [
-      "In the .claude/commands/ directory in the project repository",
-      "In ~/.claude/commands/ in each developer's home directory",
-      "In the CLAUDE.md file at the project root",
-      "In a .claude/config.json file with a commands array",
-    ],
-    correct: 0,
-    explanation: "Project-scoped slash commands live in .claude/commands/, version-controlled and automatically available on clone/pull. ~/.claude/commands/ is personal and not shared. CLAUDE.md is for project context, not command definitions. Option D references a mechanism that doesn't exist.",
-  },
-  {
-    id: 'g5', domain: 'D3',
-    text: "You've been assigned to restructure a monolithic application into microservices, involving changes across dozens of files and decisions about service boundaries. Which approach should you take?",
-    options: [
-      "Enter plan mode to explore the codebase, understand dependencies, and design an approach before making changes.",
-      "Start with direct execution and make changes incrementally, letting the implementation reveal service boundaries.",
-      "Use direct execution with comprehensive upfront instructions detailing exactly how each service should be structured.",
-      "Begin in direct execution mode and only switch to plan mode if you encounter unexpected complexity.",
-    ],
-    correct: 0,
-    explanation: "Plan mode is designed for complex tasks with architectural implications and multiple valid approaches — exactly this scenario. It enables safe exploration before committing to changes. Options B and D risk costly rework; option C assumes the structure without exploring the code.",
-  },
-  {
-    id: 'g6', domain: 'D3',
-    text: "Your codebase has distinct coding conventions per area, and test files are spread throughout the codebase alongside the code they test (Button.test.tsx next to Button.tsx). You want all tests to follow the same conventions regardless of location. What's the most maintainable approach?",
-    options: [
-      "Create rule files in .claude/rules/ with YAML frontmatter specifying glob patterns to conditionally apply conventions based on file paths.",
-      "Consolidate all conventions in the root CLAUDE.md file under headers for each area, relying on Claude to infer which section applies.",
-      "Create skills in .claude/skills/ for each code type with the relevant conventions in their SKILL.md files.",
-      "Place a separate CLAUDE.md file in each subdirectory containing that area's specific conventions.",
-    ],
-    correct: 0,
-    explanation: ".claude/rules/ with glob patterns (e.g. **/*.test.tsx) applies conventions automatically based on file path regardless of directory — essential for test files spread throughout the codebase. Option B relies on inference; C requires manual invocation; D can't handle files spread across many directories since CLAUDE.md is directory-bound.",
-  },
-  // ---- From the guide (Multi-Agent Research scenario) ----
-  {
-    id: 'g7', domain: 'D1',
-    text: 'After running a research system on "impact of AI on creative industries," the final reports cover only visual arts, completely missing music, writing, and film. The coordinator decomposed the topic into "AI in digital art creation," "AI in graphic design," and "AI in photography." What is the most likely root cause?',
-    options: [
-      "The synthesis agent lacks instructions for identifying coverage gaps in findings it receives.",
-      "The coordinator agent's task decomposition is too narrow, resulting in subagent assignments that don't cover all relevant domains.",
-      "The web search agent's queries are not comprehensive enough and need to be expanded.",
-      "The document analysis agent is filtering out sources related to non-visual creative industries.",
-    ],
-    correct: 1,
-    explanation: "The coordinator's own logs show the root cause: it decomposed the topic into only visual-arts subtasks. The subagents executed correctly — the problem is what they were assigned. Options A, C, and D blame downstream agents working correctly within their assigned (too-narrow) scope.",
-  },
-  {
-    id: 'g8', domain: 'D5',
-    text: "The web search subagent times out while researching a complex topic. Which error propagation approach best enables intelligent recovery by the coordinator?",
-    options: [
-      "Return structured error context including the failure type, attempted query, any partial results, and potential alternative approaches.",
-      "Implement automatic retry with exponential backoff, returning a generic 'search unavailable' status only after retries are exhausted.",
-      "Catch the timeout and return an empty result set marked as successful.",
-      "Propagate the timeout exception directly to a top-level handler that terminates the entire research workflow.",
-    ],
-    correct: 0,
-    explanation: "Structured error context gives the coordinator what it needs for intelligent recovery. A generic status (B) hides context; marking failure as success (C) prevents recovery and risks incomplete output; terminating the whole workflow (D) is unnecessary when recovery could succeed.",
-  },
-  {
-    id: 'g9', domain: 'D2',
-    text: "The synthesis agent frequently needs to verify simple facts (85% of verifications) while combining findings, currently requiring 2-3 coordinator round trips per task and adding 40% latency. What's the most effective approach to reduce overhead while maintaining reliability?",
-    options: [
-      "Give the synthesis agent a scoped verify_fact tool for simple lookups, while complex verifications still delegate through the coordinator.",
-      "Have the synthesis agent batch all verification needs and return them to the coordinator at the end of its pass.",
-      "Give the synthesis agent access to all web search tools so it can handle any verification directly.",
-      "Have the web search agent proactively cache extra context anticipating what synthesis might need.",
-    ],
-    correct: 0,
-    explanation: "This applies least privilege: give the synthesis agent only what it needs for the 85% common case, preserving the existing coordination pattern for complex cases. Batching (B) creates blocking dependencies; full tool access (C) violates separation of concerns; speculative caching (D) can't reliably predict needs.",
-  },
-  // ---- From the guide (CI/CD scenario) ----
-  {
-    id: 'g10', domain: 'D3',
-    text: 'Your pipeline script runs claude "Analyze this pull request for security issues" but the job hangs indefinitely, waiting for interactive input. What is the correct approach to run Claude Code in an automated pipeline?',
-    options: [
-      'Add the -p flag: claude -p "Analyze this pull request for security issues"',
-      "Set the environment variable CLAUDE_HEADLESS=true before running the command.",
-      "Redirect stdin from /dev/null.",
-      "Add a --batch flag to the command.",
-    ],
-    correct: 0,
-    explanation: "The -p (or --print) flag is the documented way to run Claude Code non-interactively — it processes the prompt, outputs to stdout, and exits without waiting for input. The other options reference non-existent features or use workarounds that don't address the actual command syntax.",
-  },
-  {
-    id: 'g11', domain: 'D4',
-    text: "Your team runs (1) a blocking pre-merge check that must complete before developers can merge, and (2) an overnight technical debt report. Your manager proposes switching both to the Message Batches API for its 50% cost savings. How should you evaluate this?",
-    options: [
-      "Use batch processing for the technical debt reports only; keep real-time calls for pre-merge checks.",
-      "Switch both workflows to batch processing with status polling to check for completion.",
-      "Keep real-time calls for both workflows to avoid batch result ordering issues.",
-      "Switch both to batch processing with a timeout fallback to real-time if batches take too long.",
-    ],
-    correct: 0,
-    explanation: "The Batch API has up to a 24-hour processing window with no guaranteed latency SLA — unsuitable for a blocking pre-merge check, ideal for an overnight report. Option B is wrong because 'often faster' isn't acceptable for blocking workflows; C reflects a misconception (custom_id correlates results); D adds needless complexity.",
-  },
-  {
-    id: 'g12', domain: 'D4',
-    text: "A pull request modifies 14 files. Your single-pass review produces inconsistent results: detailed feedback for some files, superficial for others, and contradictory feedback on identical patterns across files. How should you restructure the review?",
-    options: [
-      "Split into focused passes: analyze each file individually for local issues, then a separate integration pass for cross-file data flow.",
-      "Require developers to split large PRs into smaller submissions before the automated review runs.",
-      "Switch to a higher-tier model with a larger context window to give all 14 files adequate attention in one pass.",
-      "Run three independent review passes and only flag issues appearing in at least two of three runs.",
-    ],
-    correct: 0,
-    explanation: "Splitting into focused passes directly addresses attention dilution when processing many files at once. Option B shifts burden to developers; C misunderstands that context size doesn't fix attention quality; D would suppress detection of real bugs caught only intermittently.",
-  },
-
-  // ---- Additional practice questions ----
-  {
-    id: 'n1', domain: 'D1',
-    text: "A coordinator's iterative refinement loop keeps re-delegating to search and synthesis subagents on a genuinely niche topic where available sources are simply exhausted, burning tokens without improving coverage. What's the most effective fix?",
-    options: [
-      "Cap total coordinator iterations as the sole stopping mechanism, regardless of coverage.",
-      "Have the coordinator evaluate synthesis output against explicit coverage criteria and stop re-delegating once further searches stop yielding new findings, using an iteration cap only as a safety backstop.",
-      "Remove the iterative refinement loop entirely and rely on a single research pass.",
-      "Increase the number of subagents spawned per iteration to search more broadly each round.",
-      // deliberately 4 options like others; keep consistent
-    ],
-    correct: 1,
-    explanation: "The exam consistently favors evaluated, criteria-based stopping conditions over relying on an iteration cap as the primary mechanism (echoing the anti-pattern warning in Task 1.1 about arbitrary caps). A cap is fine as a backstop, not as the main termination logic. Removing the loop (C) loses the value of iterative refinement for genuinely under-covered topics; more subagents (D) doesn't address a source-exhaustion problem.",
-  },
-  {
-    id: 'n2', domain: 'D1',
-    text: "A coordinator spawns a synthesis subagent to combine findings from two prior subagents, but passes only a one-line summary ('combine the research') rather than the actual findings. The synthesis output is generic and misses key details both prior subagents found. What's the root cause?",
-    options: [
-      "The synthesis subagent's model is too small to handle complex synthesis tasks.",
-      "Subagents don't automatically inherit the coordinator's conversation history — the actual findings needed to be included directly in the synthesis subagent's prompt.",
-      "The prior subagents should have written their findings to a shared database instead of returning them to the coordinator.",
-      "The coordinator should have used a lower temperature setting for more focused synthesis output.",
-    ],
-    correct: 1,
-    explanation: "Per Task 1.3, subagent context must be explicitly provided in the prompt — subagents do not automatically inherit parent context or share memory between invocations. The fix is passing the actual findings from prior agents directly into this subagent's prompt, not a model or sampling-parameter change.",
-  },
-  {
-    id: 'n3', domain: 'D1',
-    text: "You resume a named Claude Code session (--resume) to continue a codebase investigation, but several files analyzed in the prior session have since been modified. The agent's answers reference outdated function signatures. What's the best next step?",
-    options: [
-      "Start an entirely new session and re-explore the whole codebase from scratch.",
-      "Inform the resumed session specifically about which files changed so it can target re-analysis of those files, rather than requiring full re-exploration.",
-      "Ignore the discrepancy; the agent will self-correct once it re-reads any file.",
-      "Switch to fork_session to branch off a parallel investigation.",
-    ],
-    correct: 1,
-    explanation: "Per Task 1.7, informing a resumed session about specific file changes enables targeted re-analysis without full re-exploration. A full restart (A) discards otherwise-valid context; assuming self-correction (C) ignores that stale tool results persist in context until addressed; fork_session (D) is for exploring divergent approaches, not for handling staleness.",
-  },
-  {
-    id: 'n4', domain: 'D2',
-    text: "A coordinator agent has been given 18 tools — the full set used across every subagent role — so it can delegate flexibly. Tool selection reliability has degraded, and subagents occasionally attempt tools outside their specialization (e.g. a synthesis agent trying a web search). What's the most effective fix?",
-    options: [
-      "Add more detailed few-shot examples covering all 18 tools to help the coordinator select correctly.",
-      "Restrict each subagent's tool set to only what's relevant to its role, giving scoped cross-role tools only for specific high-frequency needs.",
-      "Switch to a model with a larger context window so all 18 tool descriptions fit more comfortably.",
-      "Merge all 18 tools into a small number of general-purpose tools that internally route to the right backend.",
-    ],
-    correct: 1,
-    explanation: "Per Task 2.3, giving an agent access to too many tools degrades selection reliability, and agents with tools outside their specialization tend to misuse them. Scoped tool access per role, with limited cross-role tools for high-frequency needs, is the direct fix. More few-shot examples (A) doesn't address decision complexity; a bigger context window (C) doesn't fix selection quality; merging into generic tools (D) reduces the very specificity that aids reliable selection.",
-  },
-  {
-    id: 'n5', domain: 'D2',
-    text: "Your MCP tool returns the same generic error object — {\"isError\": true, \"message\": \"Operation failed\"} — whether the failure was a timeout, an invalid input, or a policy violation. The agent can't decide whether to retry, ask the user for corrected input, or explain a business rule. What should the tool's error response include instead?",
-    options: [
-      "Nothing more; the agent should infer the failure type from context.",
-      "Structured metadata: an errorCategory (transient/validation/business/permission), an isRetryable boolean, and a human-readable description.",
-      "The raw stack trace from the backend exception, so the agent has maximum detail.",
-      "A numeric HTTP status code only, since the agent can map codes to categories itself.",
-    ],
-    correct: 1,
-    explanation: "Per Task 2.2, uniform error responses prevent the agent from making appropriate recovery decisions. Structured metadata — category, retryable flag, human-readable description — lets the agent distinguish a worth-retrying transient failure from a business-rule violation it should explain rather than retry. Raw stack traces (C) aren't actionable for the agent's decision-making, and a bare status code (D) still requires interpretation the tool should have done already.",
-  },
-  {
-    id: 'n6', domain: 'D2',
-    text: "Your team needs Claude Code to interact with your organization's Jira instance. A well-maintained community MCP server for Jira already exists. What does the exam guide's guidance suggest?",
-    options: [
-      "Always build a custom MCP server for any internal integration, since community servers can't be trusted.",
-      "Prefer the existing community MCP server for this standard integration, reserving custom server development for genuinely team-specific workflows.",
-      "Avoid MCP entirely for ticketing systems and use direct API calls from within CLAUDE.md instructions instead.",
-      "Use the community server only in personal ~/.claude.json configuration, never in the shared project .mcp.json.",
-      ],
-    correct: 1,
-    explanation: "Per Task 2.4, the guidance is to choose existing community MCP servers over custom implementations for standard integrations like Jira, reserving custom servers for team-specific workflows. Project-scoped .mcp.json is the right place for a shared team integration like this — not user-scoped config (D), and not bypassing MCP entirely (C).",
-  },
-  {
-    id: 'n7', domain: 'D3',
-    text: "A new engineer joins the team, clones the repo, and reports that Claude Code isn't following any of the team's documented conventions — even though a CLAUDE.md with those conventions clearly exists in the project. What's the most likely cause?",
-    options: [
-      "The conventions were written in ~/.claude/CLAUDE.md on a teammate's machine, which is user-level and never shared via version control.",
-      "CLAUDE.md files require an explicit /memory command to be run before every session.",
-      "The engineer needs to manually copy CLAUDE.md into every subdirectory they work in.",
-      "CLAUDE.md only applies to Claude Code, not to the underlying model, and must be paired with a system prompt override.",
-    ],
-    correct: 0,
-    explanation: "Per Task 3.1, the classic diagnosis for this exact symptom is that the conventions live in a user-level ~/.claude/CLAUDE.md rather than the project-level file — user-level settings apply only to that one user and aren't shared via version control. /memory (B) is a diagnostic command, not a requirement to run each session; CLAUDE.md doesn't need per-directory copies if scoped correctly (C); and D describes a mechanism that doesn't exist.",
-  },
-  {
-    id: 'n8', domain: 'D3',
-    text: "You're building a skill that performs a large, exploratory codebase analysis and returns a summary. You don't want the verbose intermediate exploration output to consume your main conversation's context window. Which SKILL.md frontmatter option addresses this directly?",
-    options: [
-      "argument-hint",
-      "allowed-tools",
-      "context: fork",
-      "A higher max_tokens setting",
-    ],
-    correct: 2,
-    explanation: "Per Task 3.2, context: fork runs the skill in an isolated sub-agent context, so its verbose output doesn't pollute the main conversation. argument-hint prompts for required parameters (unrelated to isolation); allowed-tools restricts which tools the skill can use (a different concern); max_tokens doesn't address context isolation at all.",
-  },
-  {
-    id: 'n9', domain: 'D3',
-    text: "You're integrating Claude Code into CI so it reviews every pull request against your team's testing standards, fixture conventions, and review criteria. Where should that project context live so CI-invoked Claude Code has access to it?",
-    options: [
-      "Passed as a one-off command-line argument on every CI invocation.",
-      "In CLAUDE.md, so both interactive developers and CI-invoked Claude Code share the same documented standards.",
-      "Hard-coded into the CI pipeline's YAML configuration file.",
-      "It can't be provided to CI-invoked Claude Code; only interactive sessions can read project context.",
-    ],
-    correct: 1,
-    explanation: "Per Task 3.6, CLAUDE.md is the mechanism for providing project context — testing standards, fixture conventions, review criteria — to CI-invoked Claude Code, the same file interactive developers already rely on. Repeating it as a CLI argument (A) or pipeline YAML (C) duplicates a source of truth that should live in one place, and D is simply false — CI-invoked Claude Code does read CLAUDE.md.",
-  },
-  {
-    id: 'n10', domain: 'D4',
-    text: "Your invoice extraction pipeline occasionally invents a plausible-looking invoice date when the source document doesn't actually state one. What schema design change most directly prevents this?",
-    options: [
-      "Mark the invoice_date field as required so the model is forced to always find a value.",
-      "Make the invoice_date field nullable/optional, so the model can return null instead of fabricating a value for genuinely absent information.",
-      "Lower the model's temperature to reduce creative fabrication.",
-      "Add a longer system prompt instruction simply saying 'do not make up dates.'",
-    ],
-    correct: 1,
-    explanation: "Per Task 4.3, schema fields should be designed as optional/nullable when source documents may not contain the information, preventing the model from fabricating values to satisfy required fields. Marking it required (A) is the exact opposite of the fix and is the likely cause of the fabrication. Temperature (C) and prose instructions (D) don't address the structural incentive created by a required field.",
-  },
-  {
-    id: 'n11', domain: 'D4',
-    text: "You need the model to always return syntactically valid, schema-compliant JSON for a downstream system with zero tolerance for parsing errors. What's the most reliable approach?",
-    options: [
-      "Ask the model in the prompt to 'always respond with valid JSON only, no other text.'",
-      "Use tool_use with a JSON schema as the tool's input parameters, and extract the structured data from the tool_use response block.",
-      "Post-process the model's free-text output with a regex-based JSON extractor.",
-      "Increase max_tokens so the model has more room to format the JSON correctly.",
-    ],
-    correct: 1,
-    explanation: "Per Task 4.3, tool_use with JSON schemas is the most reliable approach for guaranteed schema-compliant structured output, eliminating JSON syntax errors entirely (though it doesn't guarantee semantic correctness). Prompting for JSON in free text (A) and regex extraction (C) both remain probabilistic and error-prone; max_tokens (D) doesn't address format compliance.",
-  },
-  {
-    id: 'n12', domain: 'D4',
-    text: "Your automated code review bot has a high false-positive rate on minor style issues, and developers have started ignoring its output entirely — including the accurate findings. The current prompt says 'only report high-confidence issues, be conservative.' What's the most effective fix?",
-    options: [
-      "Increase the confidence threshold language further, e.g. 'be extremely conservative, only report critical issues.'",
-      "Define explicit categorical criteria for what to report (bugs, security) versus skip (minor style, local patterns), rather than relying on vague confidence-based filtering.",
-      "Switch to a larger model, assuming it will be inherently more precise.",
-      "Disable the bot entirely until a better solution is found.",
-    ],
-    correct: 1,
-    explanation: "Per Task 4.1, vague instructions like 'be conservative' fail to improve precision compared to specific categorical criteria — the exam explicitly calls out that general confidence-based language doesn't work as well as explicit rules about what counts as reportable. More conservative-sounding language (A) is the same failed approach, just louder. A larger model (C) doesn't fix a criteria-definition problem. Disabling the bot (D) doesn't fix anything.",
-  },
-  {
-    id: 'n13', domain: 'D4',
-    text: "You need to process 5,000 documents through an extraction pipeline overnight, with results reviewed the next business day. There's no requirement for any individual document to complete within a specific number of minutes. Which API approach is most cost-effective?",
-    options: [
-      "The synchronous Messages API, called in a loop across all 5,000 documents.",
-      "The Message Batches API, since the workload is latency-tolerant and the ~50% cost savings apply with no blocking constraint.",
-      "The synchronous API with aggressive parallelization to finish as fast as possible regardless of cost.",
-      "The Message Batches API, but only if the documents can be processed with multi-turn tool calling within a single batch request.",
-    ],
-    correct: 1,
-    explanation: "Per Task 4.5, the Message Batches API is appropriate for non-blocking, latency-tolerant workloads like this — the 50% cost savings apply and the up-to-24-hour window fits an overnight turnaround easily. Option D describes something the Batch API doesn't support at all (multi-turn tool calling within a single request), making it a trap answer, not a real constraint here.",
-  },
-  {
-    id: 'n14', domain: 'D5',
-    text: "In a long customer support session, the agent progressively summarizes earlier turns to manage context length. Twenty turns in, it loses track of a specific refund amount the customer stated early in the conversation. What's the most direct fix?",
-    options: [
-      "Increase the summarization frequency so summaries happen more often.",
-      "Extract transactional facts (amounts, dates, order numbers) into a persistent 'case facts' block included in every prompt, kept outside the summarized history.",
-      "Switch to a model with a larger context window so summarization is never needed.",
-      "Ask the customer to repeat the amount whenever it's needed.",
-    ],
-    correct: 1,
-    explanation: "Per Task 5.1, progressive summarization risks condensing exactly these kinds of numerical values and customer-stated expectations into vague summaries. The fix is extracting transactional facts into a persistent block that survives summarization, not summarizing more often (A, which makes the problem worse) or relying on a bigger context window (C, which doesn't prevent the underlying summarization risk) or pushing the burden back to the customer (D).",
-  },
-  {
-    id: 'n15', domain: 'D5',
-    text: "Two subagents each researching the same statistic from different credible sources return conflicting numbers (one says a 40% increase, the other says 25%). How should the synthesis step handle this?",
-    options: [
-      "Average the two values and report the midpoint as the answer.",
-      "Discard whichever source has a less prestigious domain name.",
-      "Preserve both values with source attribution, annotating the conflict rather than arbitrarily selecting one.",
-      "Report only the more recent of the two findings, discarding the older one silently.",
-    ],
-    correct: 2,
-    explanation: "Per Task 5.6, conflicting statistics from credible sources should be handled by annotating the conflict with source attribution rather than arbitrarily selecting one value. Averaging (A) invents a number neither source actually reported; discarding by domain prestige (B) isn't a stated criterion; silently preferring recency (D) may sometimes be right but should be an explicit, visible choice with both values still recorded — not a silent discard.",
-  },
-  {
-    id: 'n16', domain: 'D5',
-    text: "A structured extraction pipeline reports 97% overall accuracy. Before reducing human review of high-confidence extractions, what should you verify first?",
-    options: [
-      "Nothing further — a 97% aggregate accuracy is sufficient justification to reduce review.",
-      "That accuracy holds consistently across document types and fields, since an aggregate metric can mask poor performance on specific segments.",
-      "That the model's stated confidence scores are always exactly 100% for correct extractions.",
-      "That the pipeline processes documents faster than the previous version.",
-    ],
-    correct: 1,
-    explanation: "Per Task 5.5, aggregate accuracy metrics may mask poor performance on specific document types or fields — validating accuracy by document type and field segment is necessary before automating high-confidence extractions. Speed (D) is unrelated to accuracy risk, and expecting exact 100% confidence scores (C) misunderstands how confidence calibration works.",
-  },
-  {
-    id: 'n17', domain: 'D5',
-    text: "An agent has been exploring a large, unfamiliar codebase for an extended session. It starts giving inconsistent answers and begins referencing 'typical patterns' rather than the specific classes it examined earlier in the same session. What's happening, and what's the fix?",
-    options: [
-      "The model has hit its knowledge cutoff; nothing can be done mid-session.",
-      "This is context degradation in an extended session; the fix is maintaining scratchpad files recording key findings and/or delegating exploration to subagents that return summaries rather than accumulating everything in the main session.",
-      "The codebase itself is too large for any LLM-based tool to analyze; a different tool is required.",
-      "This indicates the model is hallucinating and should be restarted with a lower temperature.",
-    ],
-    correct: 1,
-    explanation: "Per Task 5.4, context degradation in extended sessions is a named, expected failure mode — the fix is scratchpad files for persisting key findings across context boundaries, and/or subagent delegation to isolate verbose exploration output. This isn't a knowledge-cutoff issue (A), an inherent tool limitation (C), or best addressed purely by a temperature change (D).",
-  },
-];
-
-// ---------------------------------------------------------------------
-// State
-// ---------------------------------------------------------------------
-const STORAGE_KEY = 'ccarf-quiz-history';
-let history = {}; // { questionId: {seen, correct} }
-let sessionsRun = 0;
-
-let selectedDomains = new Set(Object.keys(DOMAINS));
-let mode = 'practice'; // 'practice' | 'timed'
-
-let sessionQuestions = [];
-let currentIndex = 0;
-let currentAnswered = false;
-let sessionCorrect = 0;
-let sessionByDomain = {}; // domain -> {correct, total}
-let timerInterval = null;
-let secondsRemaining = 0;
-
-function loadHistory(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){
-      const parsed = JSON.parse(raw);
-      history = parsed.history || {};
-      sessionsRun = parsed.sessionsRun || 0;
-    }
-  }catch(e){}
-}
-function saveHistory(){
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({history, sessionsRun}));
-  }catch(e){}
+function tick(){
+  const m = Math.floor(secs/60), s = secs%60;
+  const el = $('timerDisplay');
+  el.textContent = `${m}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('low', secs < 300);
 }
 
-function renderStats(){
-  const ids = Object.keys(history);
-  const seen = ids.reduce((s,id)=>s + history[id].seen, 0);
-  const correct = ids.reduce((s,id)=>s + history[id].correct, 0);
-  document.getElementById('statAttempted').textContent = seen;
-  document.getElementById('statAccuracy').textContent = seen ? Math.round((correct/seen)*100) + '%' : '—';
-  document.getElementById('statSessions').textContent = sessionsRun;
-}
+function render(){
+  answered = false; picks = [];
+  const q = session[idx];
+  const sc = BP.scenarios[q.scenario];
 
-function renderChips(){
-  const container = document.getElementById('domainChips');
-  container.innerHTML = '';
-  const allChip = document.createElement('div');
-  allChip.className = 'chip' + (selectedDomains.size === Object.keys(DOMAINS).length ? ' active' : '');
-  allChip.textContent = 'All domains';
-  allChip.addEventListener('click', ()=>{
-    selectedDomains = new Set(Object.keys(DOMAINS));
-    renderChips();
-  });
-  container.appendChild(allChip);
+  $('progressLabel').textContent = `Question ${idx+1} of ${session.length}`;
+  $('progressBar').style.width = ((idx)/session.length*100) + '%';
+  $('scenTitle').textContent = `${q.scenario} · ${sc.name}`;
+  $('scenBody').textContent = sc.blurb;
+  $('tagDomain').textContent = `${q.domain} ${BP.domains[q.domain].name}`;
+  $('tagTask').textContent = `TS ${q.task}`;
+  $('tagTask').classList.toggle('hidden', mode==='exam');
+  $('tagDomain').classList.toggle('hidden', mode==='exam');
+  $('qText').textContent = q.text;
 
-  Object.keys(DOMAINS).forEach(d=>{
-    const count = QUESTIONS.filter(q=>q.domain===d).length;
-    const chip = document.createElement('div');
-    chip.className = 'chip' + (selectedDomains.has(d) && selectedDomains.size < Object.keys(DOMAINS).length ? ' active' : '');
-    chip.innerHTML = `${d} <span class="n">(${count})</span>`;
-    chip.addEventListener('click', ()=>{
-      if(selectedDomains.size === Object.keys(DOMAINS).length){
-        selectedDomains = new Set([d]);
-      } else if(selectedDomains.has(d)){
-        selectedDomains.delete(d);
-        if(selectedDomains.size === 0) selectedDomains = new Set(Object.keys(DOMAINS));
-      } else {
-        selectedDomains.add(d);
-      }
-      renderChips();
-    });
-    container.appendChild(chip);
-  });
-}
+  const multi = q.select > 1;
+  $('selNote').classList.toggle('hidden', !multi);
+  if(multi) $('selNote').textContent = `Select ${q.select} responses.`;
 
-document.getElementById('modePractice').addEventListener('click', ()=>{
-  mode = 'practice';
-  document.getElementById('modePractice').classList.add('selected');
-  document.getElementById('modeTimed').classList.remove('selected');
-});
-document.getElementById('modeTimed').addEventListener('click', ()=>{
-  mode = 'timed';
-  document.getElementById('modeTimed').classList.add('selected');
-  document.getElementById('modePractice').classList.remove('selected');
-});
-
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
-  }
-  return a;
-}
-
-document.getElementById('startBtn').addEventListener('click', ()=>{
-  const pool = QUESTIONS.filter(q=>selectedDomains.has(q.domain));
-  if(pool.length === 0) return;
-  sessionQuestions = shuffle(pool);
-  currentIndex = 0;
-  sessionCorrect = 0;
-  sessionByDomain = {};
-  Object.keys(DOMAINS).forEach(d=>sessionByDomain[d]={correct:0,total:0});
-
-  document.getElementById('setupView').classList.add('hidden');
-  document.getElementById('summaryView').classList.add('hidden');
-  document.getElementById('quizView').classList.remove('hidden');
-
-  if(mode === 'timed'){
-    secondsRemaining = 120*60;
-    timerInterval = setInterval(()=>{
-      secondsRemaining--;
-      renderTimer();
-      if(secondsRemaining <= 0){
-        clearInterval(timerInterval);
-        endSession();
-      }
-    }, 1000);
-  } else {
-    document.getElementById('timerDisplay').textContent = '';
-  }
-
-  showQuestion();
-});
-
-function renderTimer(){
-  const m = Math.floor(secondsRemaining/60);
-  const s = secondsRemaining%60;
-  const el = document.getElementById('timerDisplay');
-  el.textContent = `${m}:${s.toString().padStart(2,'0')} remaining`;
-  el.classList.toggle('low', secondsRemaining < 300);
-}
-
-function showQuestion(){
-  currentAnswered = false;
-  const q = sessionQuestions[currentIndex];
-  document.getElementById('qCounter').textContent = `Question ${currentIndex+1} of ${sessionQuestions.length}`;
-  document.getElementById('quizProgress').style.width = `${(currentIndex/sessionQuestions.length)*100}%`;
-  document.getElementById('qDomainTag').textContent = q.domain;
-  document.getElementById('qDomainTag').title = DOMAINS[q.domain];
-  document.getElementById('qText').textContent = q.text;
-
-  const optsContainer = document.getElementById('qOptions');
-  optsContainer.innerHTML = '';
-  const letters = ['A','B','C','D'];
-  q.options.forEach((opt, i)=>{
-    const div = document.createElement('div');
-    div.className = 'option';
-    div.innerHTML = `<span class="letter">${letters[i]}</span>${opt}`;
-    div.addEventListener('click', ()=>selectOption(i));
-    optsContainer.appendChild(div);
+  const host = $('qOptions'); host.innerHTML = '';
+  q.options.forEach((opt,i)=>{
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.innerHTML = `<span class="letter">${'ABCD'[i]}</span><span>${opt}</span>`;
+    el.onclick = ()=>choose(i);
+    host.appendChild(el);
   });
 
-  document.getElementById('qExplanation').classList.remove('show');
-  document.getElementById('nextBtn').disabled = true;
+  $('qExplain').classList.add('hidden');
+  $('submitBtn').classList.toggle('hidden', !multi);
+  $('submitBtn').disabled = true;
+  $('nextBtn').disabled = true;
+  $('nextBtn').textContent = (idx === session.length-1) ? 'Finish' : 'Next';
 }
 
-function selectOption(i){
-  if(currentAnswered) return;
-  currentAnswered = true;
-  const q = sessionQuestions[currentIndex];
-  const isCorrect = i === q.correct;
+function choose(i){
+  if(answered) return;
+  const q = session[idx];
+  const els = document.querySelectorAll('#qOptions .option');
+  if(q.select === 1){ picks = [i]; commit(); return; }
+  if(picks.includes(i)) picks = picks.filter(x=>x!==i);
+  else if(picks.length < q.select) picks.push(i);
+  els.forEach((el,n)=>el.classList.toggle('picked', picks.includes(n)));
+  $('submitBtn').disabled = picks.length !== q.select;
+}
+$('submitBtn').onclick = commit;
 
-  history[q.id] = history[q.id] || {seen:0, correct:0};
-  history[q.id].seen++;
-  if(isCorrect) history[q.id].correct++;
-  saveHistory();
+function commit(){
+  if(answered) return;
+  answered = true;
+  const q = session[idx];
+  const right = eq(picks, q.correct);
 
-  sessionByDomain[q.domain].total++;
-  if(isCorrect){ sessionByDomain[q.domain].correct++; sessionCorrect++; }
+  const h = history[q.id] || {seen:0, correct:0, task:q.task, domain:q.domain};
+  h.seen++; if(right) h.correct++; h.task=q.task; h.domain=q.domain;
+  history[q.id] = h; save();
 
-  const opts = document.querySelectorAll('#qOptions .option');
-  opts.forEach((el, idx)=>{
-    el.classList.add('selected');
-    if(idx === q.correct) el.classList.add('correct');
-    else if(idx === i) el.classList.add('incorrect');
+  q._picked = picks.slice(); q._right = right;
+
+  const els = document.querySelectorAll('#qOptions .option');
+  els.forEach((el,i)=>{
+    el.classList.add('locked'); el.classList.remove('picked');
+    if(mode==='exam'){ if(picks.includes(i)) el.classList.add('picked'); return; }
+    if(q.correct.includes(i)) el.classList.add('correct');
+    else if(picks.includes(i)) el.classList.add('incorrect');
   });
 
-  if(mode === 'practice'){
-    const exp = document.getElementById('qExplanation');
-    const verdict = document.getElementById('qVerdict');
-    verdict.textContent = isCorrect ? 'Correct.' : `Not quite — correct answer: ${['A','B','C','D'][q.correct]}`;
-    verdict.className = 'verdict ' + (isCorrect ? 'correct-verdict' : 'incorrect-verdict');
-    document.getElementById('qExplanationText').textContent = q.explanation;
-    exp.classList.add('show');
+  if(mode !== 'exam'){
+    const letters = q.correct.map(i=>'ABCD'[i]).join(', ');
+    $('qVerdict').textContent = right ? 'Correct.' : `Not quite — ${letters}`;
+    $('qVerdict').className = 'verdict ' + (right ? 'v-ok' : 'v-bad');
+    $('qExplainText').textContent = q.explanation;
+    $('qObj').textContent = `Objective ${q.task} — ${BP.tasks[q.task].label}`;
+    $('qExplain').classList.remove('hidden');
   }
-
-  document.getElementById('nextBtn').disabled = false;
+  $('submitBtn').disabled = true;
+  $('nextBtn').disabled = false;
 }
 
-document.getElementById('nextBtn').addEventListener('click', ()=>{
-  currentIndex++;
-  if(currentIndex >= sessionQuestions.length){
-    endSession();
-  } else {
-    showQuestion();
-  }
-});
+$('nextBtn').onclick = ()=>{ idx++; if(idx >= session.length) finish(); else render(); };
+$('quitBtn').onclick = ()=>{ if(confirm('End this session?')) finish(); };
 
-document.getElementById('quitBtn').addEventListener('click', ()=>{
-  if(confirm('End this session early?')) endSession();
-});
+/* ---------- results ---------- */
+function finish(){
+  if(timer){ clearInterval(timer); timer = null; }
+  $('quizView').classList.add('hidden');
+  $('summaryView').classList.remove('hidden');
 
-function endSession(){
-  if(timerInterval) clearInterval(timerInterval);
-  sessionsRun++;
-  saveHistory();
+  const done = session.filter(q=>q._picked !== undefined);
+  const right = done.filter(q=>q._right).length;
+  const pct = done.length ? Math.round(right/done.length*100) : 0;
 
-  document.getElementById('quizView').classList.add('hidden');
-  document.getElementById('summaryView').classList.remove('hidden');
+  $('finalScore').innerHTML = `${pct}% <small>${right} of ${done.length} correct</small>`;
+  $('scoreNote').textContent = mode==='exam'
+    ? 'The real exam reports a scaled score from 100–1,000 with 720 to pass. Scaled scores are equated across forms, so raw percent is not directly convertible — treat this as a rough signal, not a predicted score.'
+    : 'Practice session — filtered pool, not blueprint-weighted.';
 
-  const total = sessionQuestions.length;
-  const pct = total ? Math.round((sessionCorrect/total)*100) : 0;
-  document.getElementById('summaryScore').textContent = pct + '%';
-  document.getElementById('summaryOf').textContent = `${sessionCorrect} of ${total} correct`;
-
-  const breakdown = document.getElementById('domainBreakdown');
-  breakdown.innerHTML = '';
-  Object.keys(DOMAINS).forEach(d=>{
-    const stat = sessionByDomain[d];
-    if(!stat || stat.total === 0) return;
-    const dpct = Math.round((stat.correct/stat.total)*100);
+  const dh = $('domainBreakdown'); dh.innerHTML = '';
+  Object.keys(BP.domains).forEach(d=>{
+    const set = done.filter(q=>q.domain===d);
+    if(!set.length) return;
+    const c = set.filter(q=>q._right).length;
+    const p = Math.round(c/set.length*100);
+    const color = p>=80 ? 'var(--ok)' : p>=60 ? 'var(--warn)' : 'var(--bad)';
     const row = document.createElement('div');
-    row.className = 'domain-row';
-    row.innerHTML = `
-      <span>${d} — ${DOMAINS[d]}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${dpct}%"></div></div>
-      <span>${stat.correct}/${stat.total}</span>
-    `;
-    breakdown.appendChild(row);
+    row.className = 'drow';
+    row.innerHTML = `<div><div class="dname"><b>${d}</b> ${BP.domains[d].name}
+        <span style="color:var(--faint)">· ${set.length} items · ${BP.domains[d].weight}% of exam</span></div>
+        <div class="dbar"><i style="width:${p}%;background:${color}"></i></div></div>
+      <div class="dpct">${p}%</div>`;
+    dh.appendChild(row);
   });
 
-  renderStats();
+  $('backfillNote').textContent = (mode==='exam' && backfilled)
+    ? `${backfilled} item${backfilled>1?'s':''} drawn from outside the 4 selected scenarios to hold the domain weights. Domain weighting determines your score, so it takes priority over scenario purity.`
+    : '';
+
+  const byTask = {};
+  done.forEach(q=>{
+    byTask[q.task] = byTask[q.task] || {n:0,c:0};
+    byTask[q.task].n++; if(q._right) byTask[q.task].c++;
+  });
+  const weak = Object.entries(byTask)
+    .filter(([,v])=>v.c < v.n)
+    .sort((a,b)=> (a[1].c/a[1].n) - (b[1].c/b[1].n));
+  $('weakList').innerHTML = weak.length
+    ? '<ul>' + weak.map(([t,v])=>
+        `<li><code>${t}</code> ${BP.tasks[t].label} — ${v.c}/${v.n}</li>`).join('') + '</ul>'
+    : '<p style="color:var(--mute);margin:0">Every objective in this session was clean.</p>';
+
+  session.forEach(q=>{ delete q._picked; delete q._right; });
+  renderHistory();
 }
 
-document.getElementById('backToSetupBtn').addEventListener('click', ()=>{
-  document.getElementById('summaryView').classList.add('hidden');
-  document.getElementById('setupView').classList.remove('hidden');
-  renderStats();
-});
+$('againBtn').onclick = ()=>{
+  $('summaryView').classList.add('hidden');
+  $('setupView').classList.remove('hidden');
+};
 
-// init
-loadHistory();
-renderChips();
-renderStats();
+/* ---------- persistent weak areas ---------- */
+function renderHistory(){
+  const agg = {};
+  Object.values(history).forEach(h=>{
+    if(!h.task) return;
+    agg[h.task] = agg[h.task] || {n:0,c:0};
+    agg[h.task].n += h.seen; agg[h.task].c += h.correct;
+  });
+  const rows = Object.entries(agg).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).slice(0,8);
+  const seenTasks = Object.keys(agg).length;
+  const untouched = Object.keys(BP.tasks).length - seenTasks;
+  $('historyBody').innerHTML = rows.length
+    ? `<div class="weak"><ul>${rows.map(([t,v])=>{
+        const p = Math.round(v.c/v.n*100);
+        return `<li><code>${t}</code> ${BP.tasks[t].label} — <b style="color:${p>=80?'var(--ok)':p>=60?'var(--warn)':'var(--bad)'}">${p}%</b> over ${v.n}</li>`;
+      }).join('')}</ul></div>
+      <p class="note">${untouched} of ${Object.keys(BP.tasks).length} objectives not yet attempted.</p>`
+    : '<p class="note" style="margin:0">No history yet. Results are stored in this browser only.</p>';
+}
+renderHistory();
+
+$('resetBtn').onclick = ()=>{
+  if(!confirm('Clear all stored results?')) return;
+  history = {}; save(); renderHistory();
+};
 </script>
-
 </body>
 </html>

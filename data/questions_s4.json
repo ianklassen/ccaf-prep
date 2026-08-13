@@ -1,0 +1,182 @@
+[
+  {
+    "id": "s4-01", "scenario": "S4", "domain": "D2", "task": "2.5", "select": 1,
+    "text": "You need to find every call site of a function named reconcileLedger across a large, unfamiliar repository. Which built-in tool is the right first move?",
+    "options": [
+      "Grep, which searches file contents for the pattern.",
+      "Glob, which matches file paths against a pattern.",
+      "Read, applied to each file in the likely directories.",
+      "Bash, running a find command over the repository root."
+    ],
+    "correct": [0],
+    "explanation": "Grep searches file contents — function names, error strings, import statements — which is what finding call sites requires. Glob matches paths, not contents. Reading files one by one to look for a string is the expensive version of a Grep."
+  },
+  {
+    "id": "s4-02", "scenario": "S4", "domain": "D2", "task": "2.5", "select": 1,
+    "text": "You need to locate every React test file in a codebase where tests sit beside the components they cover. Which tool and pattern?",
+    "options": [
+      "Glob with a pattern such as **/*.test.tsx.",
+      "Grep for the string \"describe(\" across the repository.",
+      "Bash with ls -R piped through a filter.",
+      "Read on the test configuration file to find the configured test roots."
+    ],
+    "correct": [0],
+    "explanation": "Glob is for finding files by name or extension pattern, and **/*.test.tsx matches test files wherever they sit in the tree. Grep for \"describe(\" would find test contents but also match documentation and helpers, and misses files using other test syntax."
+  },
+  {
+    "id": "s4-03", "scenario": "S4", "domain": "D2", "task": "2.5", "select": 1,
+    "text": "An Edit operation keeps failing because the anchor text you are matching appears in six places in the file. What is the correct fallback?",
+    "options": [
+      "Read the full file, then Write the modified contents back.",
+      "Retry Edit with the same anchor, since the failure is intermittent.",
+      "Use Bash with sed to perform the substitution in place.",
+      "Split the file into smaller modules so each anchor becomes unique."
+    ],
+    "correct": [0],
+    "explanation": "Edit relies on unique text matching; when no unique anchor exists, Read followed by Write is the reliable fallback for modifying the file. B misdiagnoses a deterministic failure as flaky. C works but leaves the model without a verified view of the resulting file. D is a refactor, not a fix."
+  },
+  {
+    "id": "s4-04", "scenario": "S4", "domain": "D2", "task": "2.5", "select": 1,
+    "text": "An engineer asks the agent to explain how authentication works in a 4,000-file codebase. The agent begins reading files from the repository root alphabetically and exhausts its context around the config directory. What is the correct strategy?",
+    "options": [
+      "Grep for entry points such as login handlers or auth middleware, then Read those files and follow their imports to trace the flow.",
+      "Read the README and architecture docs first, then answer from the documentation.",
+      "Glob for files with \"auth\" in the name and Read all of them.",
+      "Increase the context budget and re-run the exhaustive read."
+    ],
+    "correct": [0],
+    "explanation": "Codebase understanding is built incrementally: Grep to find entry points, then Read to follow imports and trace flows, rather than reading everything upfront. C is a reasonable narrowing but relies on naming conventions and misses auth logic in files without \"auth\" in the name. D scales the wrong approach."
+  },
+  {
+    "id": "s4-05", "scenario": "S4", "domain": "D2", "task": "2.5", "select": 1,
+    "text": "A utility is re-exported through three wrapper modules under different names. You need every place it is ultimately used. What approach reliably finds them all?",
+    "options": [
+      "Identify all exported names the utility is surfaced under, then search the codebase for each name.",
+      "Grep for the original function name only, since aliases resolve to it at runtime.",
+      "Glob for files importing from the utility's directory.",
+      "Read every file that appears in the dependency graph downstream of the utility."
+    ],
+    "correct": [0],
+    "explanation": "Tracing usage across wrapper modules means first enumerating the exported names, then searching for each — a single search on the original name misses every call site that uses an alias. C finds direct importers but not consumers of the wrappers."
+  },
+  {
+    "id": "s4-06", "scenario": "S4", "domain": "D2", "task": "2.4", "select": 1,
+    "text": "Your team needs a shared GitHub MCP server, authenticated with a token that must not be committed. Where does the configuration go and how is the credential handled?",
+    "options": [
+      "In project-scoped .mcp.json, referencing the token via environment variable expansion such as ${GITHUB_TOKEN}.",
+      "In project-scoped .mcp.json with the token inline, and add .mcp.json to .gitignore.",
+      "In each developer's ~/.claude.json with their own token inline.",
+      "In project-scoped .mcp.json with the token stored in a committed .env file loaded at startup."
+    ],
+    "correct": [0],
+    "explanation": "Project-scoped .mcp.json shares the server definition with the team through version control, and environment variable expansion keeps the credential out of the repository. B gitignores the very file the team needs to share. C works but every developer configures it independently. D commits the secret."
+  },
+  {
+    "id": "s4-07", "scenario": "S4", "domain": "D2", "task": "2.4", "select": 1,
+    "text": "You are trialling an experimental MCP server that is unstable and specific to your own workflow. You do not want teammates affected, but you do need it available alongside the team's configured servers. What do you do?",
+    "options": [
+      "Configure it in user-scoped ~/.claude.json; tools from all configured servers are discovered at connection time and available simultaneously.",
+      "Add it to project .mcp.json behind a feature flag that defaults to off.",
+      "Add it to project .mcp.json on a branch you never merge.",
+      "Run it as a separate Claude Code profile, switching profiles when you need it."
+    ],
+    "correct": [0],
+    "explanation": "User-scoped ~/.claude.json is where personal and experimental servers belong, and tools from every configured server — project and user — are discovered at connection time and available together. B and C put personal experiments into shared configuration and invite accidents."
+  },
+  {
+    "id": "s4-08", "scenario": "S4", "domain": "D2", "task": "2.4", "select": 1,
+    "text": "You have added a custom MCP server exposing a rich code-search tool with symbol awareness, but the agent keeps reaching for the built-in Grep instead. The server is connected and the tool is listed. What is the most likely cause and fix?",
+    "options": [
+      "The MCP tool's description is too thin to convey its advantages; expand it to explain its capabilities and outputs in detail.",
+      "Built-in tools always take precedence over MCP tools; disable Grep to force adoption.",
+      "The server is user-scoped rather than project-scoped, which lowers its tools' priority.",
+      "MCP tools are only discovered after the first turn; add a warm-up call at session start."
+    ],
+    "correct": [0],
+    "explanation": "Agents prefer built-in tools when an MCP tool's description does not make its capabilities clear, so enhancing the description is the fix. B, C, and D describe precedence and discovery mechanics that do not exist — scope determines who gets the server, not tool ranking."
+  },
+  {
+    "id": "s4-09", "scenario": "S4", "domain": "D2", "task": "2.4", "select": 1,
+    "text": "Your team wants Jira integration for the agent. An actively maintained community Jira MCP server covers everything you need. Your platform team proposes building an internal one for consistency. How should you evaluate this?",
+    "options": [
+      "Use the community server for the standard integration, and reserve custom server development for team-specific workflows nothing off-the-shelf covers.",
+      "Build the custom server, since internal ownership guarantees the interface matches your conventions.",
+      "Build the custom server, since community MCP servers cannot use environment variable expansion for credentials.",
+      "Use the community server initially, then replace it with a custom one once usage patterns stabilize."
+    ],
+    "correct": [0],
+    "explanation": "Existing community servers are preferred for standard integrations like Jira; custom implementations are reserved for team-specific workflows. C is false. D commits to a rewrite with no stated trigger for needing one."
+  },
+  {
+    "id": "s4-10", "scenario": "S4", "domain": "D2", "task": "2.4", "select": 1,
+    "text": "Before answering questions about your issue tracker, the agent burns four or five exploratory tool calls discovering what projects, boards, and issue types exist. What MCP capability reduces this?",
+    "options": [
+      "Expose the catalog — projects, boards, issue-type hierarchies — as MCP resources so the agent can see what is available without probing.",
+      "Add a list_everything tool that returns the full catalog in one call.",
+      "Preload the catalog into CLAUDE.md and refresh it nightly.",
+      "Increase the agent's allowedTools so exploration completes in fewer turns."
+    ],
+    "correct": [0],
+    "explanation": "MCP resources exist to expose content catalogs — issue summaries, documentation hierarchies, database schemas — giving agents visibility into available data without exploratory tool calls. B reduces the call count but still spends a turn and returns everything whether needed or not. C goes stale and consumes context on every session."
+  },
+  {
+    "id": "s4-11", "scenario": "S4", "domain": "D3", "task": "3.4", "select": 1,
+    "text": "You are migrating from one HTTP client library to another across 45+ files, and there are two viable migration strategies with different implications for the retry layer. How should you sequence this?",
+    "options": [
+      "Use plan mode to explore the codebase and choose a strategy, then switch to direct execution to implement the agreed plan.",
+      "Use plan mode for the whole task, including the mechanical edits, to keep a reviewable record.",
+      "Use direct execution throughout, correcting course as issues surface.",
+      "Use direct execution on a representative file first, then plan mode to generalize the pattern."
+    ],
+    "correct": [0],
+    "explanation": "Plan mode for investigation combined with direct execution for implementation is the standard pairing on large migrations: the architectural choice needs exploration, the 45 mechanical edits do not. C risks costly rework once the strategy question surfaces mid-migration."
+  },
+  {
+    "id": "s4-12", "scenario": "S4", "domain": "D3", "task": "3.4", "select": 1,
+    "text": "During a multi-phase task, the discovery phase produces thousands of lines of directory traversal and file inspection, and by phase three the main agent is running low on context. What mechanism preserves the main conversation?",
+    "options": [
+      "Delegate discovery to the Explore subagent, which isolates the verbose output and returns a summary.",
+      "Run /compact after each phase to clear accumulated output.",
+      "Write discovery output to a file and have the main agent read the parts it needs.",
+      "Split the work across three sessions, one per phase."
+    ],
+    "correct": [0],
+    "explanation": "The Explore subagent exists to isolate verbose discovery output and return summaries, protecting main-conversation context during multi-phase work. B and C are useful adjacent techniques but both let the verbose output enter the main context first. D loses continuity across phases."
+  },
+  {
+    "id": "s4-13", "scenario": "S4", "domain": "D1", "task": "1.6", "select": 1,
+    "text": "The task is \"add comprehensive tests to this legacy service.\" There is no coverage baseline, the dependency structure is unknown, and priorities will depend on what you find. Which decomposition strategy fits?",
+    "options": [
+      "Dynamic decomposition: map the structure first, identify high-impact areas, then build a prioritized plan that adapts as dependencies are discovered.",
+      "Prompt chaining: a fixed sequence of write-tests passes, one per directory, in alphabetical order.",
+      "Parallel decomposition: spawn one subagent per source file to write tests independently.",
+      "Single-pass execution: give the whole service to one agent with instructions to be comprehensive."
+    ],
+    "correct": [0],
+    "explanation": "Open-ended tasks where the plan depends on intermediate findings call for dynamic, adaptive decomposition rather than a fixed pipeline. B imposes an arbitrary order on work whose priorities are not yet known. C ignores dependencies and produces duplicated or incoherent coverage."
+  },
+  {
+    "id": "s4-14", "scenario": "S4", "domain": "D1", "task": "1.6", "select": 1,
+    "text": "You need a predictable, repeatable review of every pull request covering security, performance, style, and cross-file consistency. The aspects are known in advance and do not vary by PR. Which pattern fits best?",
+    "options": [
+      "Prompt chaining: a fixed sequence of focused passes, with a separate cross-file integration pass at the end.",
+      "Dynamic decomposition, so the reviewer can adapt its plan to each PR's contents.",
+      "A single comprehensive pass covering all four aspects at once.",
+      "One independent agent per aspect, run in parallel with no integration step."
+    ],
+    "correct": [0],
+    "explanation": "Prompt chaining suits predictable multi-aspect reviews where the steps are known ahead of time, with a distinct integration pass for cross-file concerns. B's adaptability is unnecessary when the aspects are fixed. C invites attention dilution. D drops the integration pass that catches cross-file issues."
+  },
+  {
+    "id": "s4-15", "scenario": "S4", "domain": "D1", "task": "1.3", "select": 1,
+    "text": "Your coordinator passes document analysis results to the synthesis subagent as a single flowing prose block. Synthesis produces good summaries but cannot say which document any statement came from. What should change?",
+    "options": [
+      "Pass findings in a structured format that separates content from metadata such as source document name, page number, and URL.",
+      "Instruct the synthesis subagent to ask the coordinator for a source whenever it is unsure.",
+      "Include the full text of each source document in the synthesis prompt so it can locate quotes itself.",
+      "Have the coordinator append a numbered source list to the end of the prose block."
+    ],
+    "correct": [0],
+    "explanation": "Structured formats that separate content from metadata are what preserve attribution when context passes between agents. B adds round trips for something that should never have been lost. C is expensive and still leaves matching to inference. D provides sources without binding each to its claim."
+  }
+]

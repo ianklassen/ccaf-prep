@@ -1,0 +1,194 @@
+[
+  {
+    "id": "s6-01", "scenario": "S6", "domain": "D4", "task": "4.3", "select": 1,
+    "text": "Your pipeline asks the model to \"respond with JSON matching this shape\" and then json.loads() the reply. Roughly 3% of responses fail to parse — trailing commentary, a stray code fence, an unescaped quote. What eliminates this class of failure?",
+    "options": [
+      "Define the extraction as a tool with a JSON schema and read the structured data from the tool_use response.",
+      "Add \"return only valid JSON with no other text\" to the prompt and strip code fences before parsing.",
+      "Wrap json.loads() in a retry that reprompts on parse failure.",
+      "Lower the temperature so the model produces more deterministic formatting."
+    ],
+    "correct": [0],
+    "explanation": "Tool use with a JSON schema guarantees schema-compliant structured output and eliminates JSON syntax errors entirely. B and C reduce the frequency of a problem the tool-use path removes by construction. D does not guarantee valid syntax."
+  },
+  {
+    "id": "s6-02", "scenario": "S6", "domain": "D4", "task": "4.3", "select": 1,
+    "text": "After moving to tool_use with a strict schema, zero responses fail schema validation — but auditors find invoices where line items sum to $4,180 while total reads $4,810, and one where the vendor's address landed in the customer field. What does this tell you?",
+    "options": [
+      "Strict schemas eliminate syntax errors but not semantic errors, so you need semantic validation on top.",
+      "The schema is under-specified and needs stricter type constraints on the numeric fields.",
+      "The model is not receiving enough of the document; increase the input window.",
+      "tool_choice should be set to a forced tool rather than \"any\" to improve extraction fidelity."
+    ],
+    "correct": [0],
+    "explanation": "A strict schema guarantees the shape of the output, not the truth of its contents — values that do not sum and values in the wrong field are semantic errors that only semantic validation catches. No type constraint expresses \"line items must sum to total\" (B), and tool_choice governs whether and which tool is called, not extraction accuracy (D)."
+  },
+  {
+    "id": "s6-03", "scenario": "S6", "domain": "D4", "task": "4.3", "select": 1,
+    "text": "Your invoice schema marks purchase_order_number as required. About a third of your invoices genuinely have no PO number, and for those the model returns plausible-looking invented values. What is the correct schema change?",
+    "options": [
+      "Make the field optional or nullable so the model can return null rather than fabricating a value.",
+      "Keep it required and add a prompt instruction to return the string \"N/A\" when absent.",
+      "Keep it required and validate the returned value against your PO registry, rejecting unknown numbers.",
+      "Keep it required and add few-shot examples showing invoices without PO numbers."
+    ],
+    "correct": [0],
+    "explanation": "A required field pressures the model to produce something, so fields that may legitimately be absent are declared optional or nullable. B works around the constraint with a magic string that downstream consumers must special-case. C detects fabrication after the fact and fails on legitimate new POs."
+  },
+  {
+    "id": "s6-04", "scenario": "S6", "domain": "D4", "task": "4.3", "select": 1,
+    "text": "Your document_type enum has eight values. New document types keep appearing, and the model forces them into the closest existing value, corrupting downstream routing. What schema pattern handles this?",
+    "options": [
+      "Add an \"other\" enum value paired with a free-text detail field, and an \"unclear\" value for genuinely ambiguous documents.",
+      "Remove the enum and accept any free-text document type string.",
+      "Expand the enum to thirty values covering every type you can anticipate.",
+      "Keep the enum and add a separate boolean flagging low confidence in the classification."
+    ],
+    "correct": [0],
+    "explanation": "The \"other\" plus detail-string pattern keeps the enum useful for known types while giving unanticipated ones somewhere honest to go, and \"unclear\" covers ambiguity. B loses the normalization the enum provides. C is guesswork that will be wrong again. D flags uncertainty without giving the value anywhere correct to land."
+  },
+  {
+    "id": "s6-05", "scenario": "S6", "domain": "D4", "task": "4.3", "select": 1,
+    "text": "Documents arrive as a mixed stream of invoices, purchase orders, and credit memos, and you have a distinct extraction schema for each. You need the model to always commit to one of them rather than replying in prose. Which tool_choice setting fits?",
+    "options": [
+      "\"any\", which requires a tool call but lets the model select which extraction schema applies.",
+      "\"auto\", which lets the model call a tool or answer in text as it judges appropriate.",
+      "A forced tool such as {\"type\": \"tool\", \"name\": \"extract_invoice\"}, applied to every document.",
+      "\"auto\", combined with a prompt instruction never to reply in prose."
+    ],
+    "correct": [0],
+    "explanation": "\"any\" guarantees a tool call while leaving the choice of tool to the model, which is exactly right when the document type is unknown but structured output is mandatory. \"auto\" permits a text reply (B, D). Forcing a specific tool (C) would run the invoice schema against purchase orders."
+  },
+  {
+    "id": "s6-06", "scenario": "S6", "domain": "D4", "task": "4.3", "select": 1,
+    "text": "Your enrichment step needs the document's metadata block extracted before any other extraction runs, because enrichment depends on the issuer ID. How do you guarantee the ordering?",
+    "options": [
+      "Force the first call with tool_choice {\"type\": \"tool\", \"name\": \"extract_metadata\"}, then run subsequent steps in follow-up turns.",
+      "Set tool_choice to \"any\" and list extract_metadata first in the tools array.",
+      "Describe the required order in the system prompt and set tool_choice to \"auto\".",
+      "Merge metadata extraction and enrichment into a single tool so ordering cannot be violated."
+    ],
+    "correct": [0],
+    "explanation": "Forced tool selection guarantees a specific tool runs first; the remaining steps then proceed in follow-up turns. B leaves the choice to the model, and array order is not a guarantee. C is prompt-based, therefore probabilistic. D merges two concerns and gives up the separate schemas."
+  },
+  {
+    "id": "s6-07", "scenario": "S6", "domain": "D4", "task": "4.4", "select": 1,
+    "text": "Pydantic validation rejects an extraction because a date came back as \"03/04/2026\" where the schema expects ISO 8601. What is the most effective retry?",
+    "options": [
+      "Send a follow-up request containing the original document, the failed extraction, and the specific validation error.",
+      "Re-send the original request unchanged, since the failure is likely to be non-deterministic.",
+      "Send only the failed extraction and the validation error, omitting the document to save tokens.",
+      "Parse and coerce the date in your own code and skip the retry entirely."
+    ],
+    "correct": [0],
+    "explanation": "Retry with error feedback means supplying the document, the failed output, and the specific error so the model can self-correct against the source. C is cheaper but strips the ground truth needed to correct the value. D is tempting for dates, but \"03/04/2026\" is ambiguous between conventions and only the document disambiguates it."
+  },
+  {
+    "id": "s6-08", "scenario": "S6", "domain": "D4", "task": "4.4", "select": 1,
+    "text": "One document fails validation because contract_end_date is null and your schema requires it. Inspection shows the date appears only in a separate amendment PDF that was never supplied. Your pipeline has retried it four times. What should it do?",
+    "options": [
+      "Stop retrying and route the document for human handling — retries cannot recover information absent from the source.",
+      "Retry with an instruction to search the document more carefully for the date.",
+      "Retry with a higher temperature to encourage a different reading of the document.",
+      "Retry with the field made optional so validation passes and the pipeline continues."
+    ],
+    "correct": [0],
+    "explanation": "Retries fix format and structural errors; they cannot conjure information that is not in the supplied source. Recognizing this class saves cost and prevents fabrication — B and C both invite an invented date. D changes the contract globally to work around one document."
+  },
+  {
+    "id": "s6-09", "scenario": "S6", "domain": "D4", "task": "4.4", "select": 1,
+    "text": "You want the extraction itself to surface arithmetic inconsistencies in invoices rather than discovering them in a downstream audit. What schema design achieves this?",
+    "options": [
+      "Extract calculated_total alongside stated_total and add a conflict_detected boolean for inconsistent source data.",
+      "Add a post-extraction validator in your pipeline that recomputes the total and rejects mismatches.",
+      "Instruct the model in the prompt to correct any total that does not match the line items.",
+      "Require the model to output only line items and compute the total yourself."
+    ],
+    "correct": [0],
+    "explanation": "Self-correcting validation flows have the model report both the stated and derived values with an explicit conflict flag, so the discrepancy is visible in the extraction rather than inferred later. B is a reasonable safety net but does not capture what the document actually stated versus what it implies. C silently rewrites source data, destroying the audit trail."
+  },
+  {
+    "id": "s6-10", "scenario": "S6", "domain": "D4", "task": "4.2", "select": 1,
+    "text": "Extraction is reliable on your two most common invoice layouts and poor on the rest: fields come back null for documents where the information is clearly present but presented as a narrative paragraph or an unlabeled table. What is the most effective intervention?",
+    "options": [
+      "Add few-shot examples showing correct extraction from the varied layouts, including narrative and unlabeled-table forms.",
+      "Add a prompt instruction to look carefully throughout the document before returning null.",
+      "Pre-classify each document by layout and route it to a layout-specific prompt.",
+      "Convert every document to a normalized text layout before extraction."
+    ],
+    "correct": [0],
+    "explanation": "Few-shot examples covering varied document structures are the standard remedy for empty or null extraction of fields that are present but unusually presented. B restates the goal. C and D are heavier engineering that may be justified eventually, but neither is the first move when examples address the gap directly."
+  },
+  {
+    "id": "s6-11", "scenario": "S6", "domain": "D5", "task": "5.5", "select": 1,
+    "text": "Extraction accuracy is 97% overall and leadership wants to drop human review. Before agreeing, what analysis do you run?",
+    "options": [
+      "Break accuracy down by document type and by field to confirm no segment is performing materially worse than the aggregate.",
+      "Re-measure on a larger sample to tighten the confidence interval around 97%.",
+      "Compare the 97% against the error rate of the human reviewers it would replace.",
+      "Track the aggregate weekly for a quarter to confirm the number is stable."
+    ],
+    "correct": [0],
+    "explanation": "An aggregate can conceal a document type or field performing far worse than the headline number, so segmented analysis comes before automating away review. B sharpens a figure that may be hiding the problem. C is a fair benchmark question but does not surface the segment risk."
+  },
+  {
+    "id": "s6-12", "scenario": "S6", "domain": "D5", "task": "5.5", "select": 1,
+    "text": "You have automated everything the model marks high-confidence. You need ongoing assurance that this tier is not silently degrading or hitting new error patterns. What do you implement?",
+    "options": [
+      "Stratified random sampling of high-confidence extractions, reviewed on an ongoing basis to measure error rate and detect novel patterns.",
+      "A rule that re-routes any high-confidence extraction to review when a downstream system rejects it.",
+      "A monthly re-run of the original validation set to confirm accuracy has not moved.",
+      "An alert when the proportion of extractions marked high-confidence changes by more than 5%."
+    ],
+    "correct": [0],
+    "explanation": "Stratified random sampling of the automated tier is what measures its true error rate and surfaces error types you have not seen before. B only catches failures that happen to break something downstream. C re-tests known cases and cannot reveal novel patterns. D monitors a proxy."
+  },
+  {
+    "id": "s6-13", "scenario": "S6", "domain": "D5", "task": "5.5", "select": 1,
+    "text": "You have the model emit a field-level confidence score and plan to auto-approve anything above 0.8. How should the threshold be set?",
+    "options": [
+      "Calibrate it against a labeled validation set, measuring actual accuracy at each confidence level.",
+      "Set it at 0.8 initially and adjust based on reviewer complaints about workload.",
+      "Set it so that the resulting review volume matches available reviewer capacity.",
+      "Use the model's mean confidence across a sample as the threshold."
+    ],
+    "correct": [0],
+    "explanation": "Raw model confidence is not inherently calibrated, so a labeled validation set is required to learn what a given score actually implies about accuracy. C sets the threshold from staffing rather than risk. D is arbitrary — a mean says nothing about the accuracy at that level."
+  },
+  {
+    "id": "s6-14", "scenario": "S6", "domain": "D5", "task": "5.5", "select": 1,
+    "text": "A scanned contract is partly illegible and states the renewal term as both 12 months in one clause and 24 months in another. The model returns a value with moderate confidence. What should the pipeline do?",
+    "options": [
+      "Route it to human review, since both low model confidence and contradictory source content are review triggers.",
+      "Accept the extraction and flag the document for re-scanning at higher resolution.",
+      "Retry the extraction with the conflicting clauses highlighted in the prompt.",
+      "Return null for the renewal term and let the downstream system handle the missing value."
+    ],
+    "correct": [0],
+    "explanation": "Low model confidence and ambiguous or contradictory source documents are both grounds for routing to human review, and this document has both. C cannot resolve a genuine contradiction in the source, no matter how it is prompted. D discards information a reviewer could reconcile."
+  },
+  {
+    "id": "s6-15", "scenario": "S6", "domain": "D5", "task": "5.1", "select": 1,
+    "text": "You aggregate twelve document analyses into one prompt for a summary pass. Findings from documents in the middle of the input are consistently underrepresented in the output, while the first and last two are covered well. What mitigates this?",
+    "options": [
+      "Place a key-findings summary at the beginning of the input and organize the detailed results under explicit section headers.",
+      "Reorder the documents so the most important ones sit at the beginning and end.",
+      "Split into twelve separate summary calls and concatenate the results.",
+      "Repeat the full set of documents twice in the prompt so middle content also appears near an edge."
+    ],
+    "correct": [0],
+    "explanation": "This is the lost-in-the-middle effect, mitigated by front-loading a key-findings summary and giving detailed content explicit structural markers. B helps the documents you guessed were important and leaves the rest exposed. C loses cross-document synthesis. D doubles cost and does not reliably fix position effects."
+  },
+  {
+    "id": "s6-16", "scenario": "S6", "domain": "D5", "task": "5.1", "select": 1,
+    "text": "A downstream synthesis agent has a tight context budget. The upstream analysis agent currently sends it full document text plus its own reasoning chain for each document. What change fits the budget best?",
+    "options": [
+      "Have the upstream agent return structured data — key facts, citations, relevance scores — instead of verbose content and reasoning.",
+      "Truncate each upstream output to a fixed character limit before passing it on.",
+      "Pass the documents to synthesis and let it decide what to read.",
+      "Increase the synthesis agent's context window and keep the current output format."
+    ],
+    "correct": [0],
+    "explanation": "When a downstream agent has a limited context budget, upstream agents should return structured key facts, citations, and relevance scores rather than verbose content and reasoning chains. B truncates arbitrarily and will cut relevant material. C moves the entire budget problem downstream."
+  }
+]

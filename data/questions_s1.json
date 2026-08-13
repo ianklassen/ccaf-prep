@@ -1,0 +1,170 @@
+[
+  {
+    "id": "s1-01", "scenario": "S1", "domain": "D1", "task": "1.1", "select": 1,
+    "text": "Your agentic loop is implemented as: send the request, then keep looping while the assistant's text does not contain a closing phrase like \"Let me know if there's anything else.\" In production the loop sometimes exits while a refund is still mid-flight, and sometimes runs until the 25-iteration cap. What is the correct fix?",
+    "options": [
+      "Continue the loop while stop_reason is \"tool_use\" and terminate when it is \"end_turn\", removing the text check entirely.",
+      "Keep the text check but expand the list of closing phrases to cover the wordings observed in production logs.",
+      "Lower the iteration cap to 8 so runaway loops terminate faster, and log a warning when the cap is hit.",
+      "Ask the model to emit a sentinel token such as [DONE] as its final output and terminate when that token appears."
+    ],
+    "correct": [0],
+    "explanation": "Loop control belongs to stop_reason, which is a structural signal from the API: \"tool_use\" means execute the requested tools and iterate, \"end_turn\" means the turn is complete. Parsing natural language for completion (B, D) is the anti-pattern that caused both failure modes. An iteration cap (C) is a safety net, not a termination mechanism."
+  },
+  {
+    "id": "s1-02", "scenario": "S1", "domain": "D1", "task": "1.1", "select": 1,
+    "text": "Your loop correctly branches on stop_reason, but the agent calls lookup_order with the same order ID three or four times in a row before responding. You confirm the tool executes successfully each time and returns valid data. What is the most likely defect?",
+    "options": [
+      "The tool result blocks are not being appended to the conversation history before the next request, so the model never sees the output of its own call.",
+      "The tool's description does not tell the model that results are cached, so it re-queries to confirm freshness.",
+      "max_tokens is too low, truncating the model's response before it can reason about the result.",
+      "tool_choice is set to \"any\", which forces the model to call a tool on every iteration."
+    ],
+    "correct": [0],
+    "explanation": "The loop must append each tool_result to the message history so the next request carries the output forward. Without it the model re-issues the call because, from its perspective, it has no answer yet. tool_choice: \"any\" (D) would force a tool call every turn and is worth ruling out, but the described symptom — repeating the identical call with valid results — points squarely at missing context accumulation."
+  },
+  {
+    "id": "s1-03", "scenario": "S1", "domain": "D1", "task": "1.4", "select": 1,
+    "text": "Policy requires that a return be confirmed as eligible before any refund is issued. Your system prompt states this in bold, and compliance is about 94%. The remaining 6% produce refunds on ineligible items, each of which is an unrecoverable financial loss. Which change gives you the guarantee you need?",
+    "options": [
+      "Implement a prerequisite gate that rejects process_refund calls until check_return_eligibility has returned an eligible result for that order in the current session.",
+      "Move the policy statement to the top of the system prompt and repeat it at the end, where instruction adherence is strongest.",
+      "Add four few-shot examples showing eligibility being checked first, including one where the customer pushes back.",
+      "Have the agent self-report before each refund whether it verified eligibility, and log responses for weekly audit."
+    ],
+    "correct": [0],
+    "explanation": "Prompting produces probabilistic compliance; at any non-zero failure rate with irreversible financial consequences, you need deterministic enforcement. A programmatic prerequisite makes the invalid sequence impossible rather than merely unlikely. B and C are refinements of the approach that already failed; D detects violations after the money is gone."
+  },
+  {
+    "id": "s1-04", "scenario": "S1", "domain": "D1", "task": "1.5", "select": 1,
+    "text": "get_customer returns signup dates as Unix epoch integers, lookup_order returns ISO 8601 strings, and a legacy warranty tool returns \"DD/MM/YYYY\". The agent regularly miscalculates whether a purchase falls inside the 30-day return window. What is the cleanest fix?",
+    "options": [
+      "Add a PostToolUse hook that normalizes all date fields to a single format before the results reach the model.",
+      "Add a line to the system prompt listing each tool and the date format it returns, with conversion instructions.",
+      "Give the agent a convert_date tool and instruct it to call that tool on any date before reasoning about it.",
+      "Rewrite the three backend services so each emits ISO 8601 natively."
+    ],
+    "correct": [0],
+    "explanation": "PostToolUse hooks intercept tool results for transformation before the model processes them, which is exactly the shape of this problem — the model should never have to do format archaeology. B relies on the model applying conversion rules correctly every time. C adds a round trip per date and still depends on the model choosing to call it. D is correct in principle but is a cross-team backend project, not an agent fix."
+  },
+  {
+    "id": "s1-05", "scenario": "S1", "domain": "D1", "task": "1.5", "select": 1,
+    "text": "Refunds above $500 require a human approver. You need this enforced regardless of how persuasive the customer's argument is, and when it triggers the customer should be handed to a person rather than told \"no\". What do you implement?",
+    "options": [
+      "A hook that intercepts outgoing process_refund calls, blocks any amount over $500, and redirects the flow to escalate_to_human with the case details.",
+      "A validation branch inside process_refund that returns an error when the amount exceeds $500, letting the agent decide what to do next.",
+      "A system prompt rule stating the $500 ceiling, plus a few-shot example of the agent declining a $700 refund.",
+      "A PostToolUse hook that inspects completed refunds and files an alert when one exceeds $500."
+    ],
+    "correct": [0],
+    "explanation": "Tool-call interception blocks the policy-violating action before it executes and can redirect to the escalation workflow in the same step. B is closer than it looks but leaves the recovery path to model discretion and puts policy logic inside the backend tool. C is probabilistic. D fires after the refund has already been issued."
+  },
+  {
+    "id": "s1-06", "scenario": "S1", "domain": "D1", "task": "1.4", "select": 1,
+    "text": "A customer writes: \"My order arrived with a cracked screen, I was double-charged for shipping, and I still haven't gotten the warranty certificate from my purchase in March.\" The agent resolves the cracked screen and ignores the other two issues. What is the best structural fix?",
+    "options": [
+      "Have the agent decompose the message into distinct items, investigate each against shared customer context, then synthesize one unified response covering all three.",
+      "Instruct the agent to handle only the first issue raised and ask the customer to open separate tickets for the others.",
+      "Increase max_tokens so the response has room to address every issue the customer raised.",
+      "Route any message longer than two sentences to a human agent, since multi-issue contacts are inherently complex."
+    ],
+    "correct": [0],
+    "explanation": "Multi-concern requests need explicit decomposition into separate items investigated in parallel against shared context, then recombined into a single resolution. B and D degrade the experience and push work back onto the customer or your staff for something the agent can handle. C treats a reasoning failure as a token budget problem."
+  },
+  {
+    "id": "s1-07", "scenario": "S1", "domain": "D2", "task": "2.2", "select": 1,
+    "text": "process_refund returns the string \"Operation failed\" for every failure mode. Logs show the agent retrying a refund eleven times when the real cause was that the order was outside the refund window, and giving up immediately on a 503 from the payments service. What should the tool return instead?",
+    "options": [
+      "Structured error metadata with an errorCategory (transient / validation / business / permission), an isRetryable boolean, and a human-readable description.",
+      "A numeric error code per failure mode, documented in the tool description so the agent can look up the meaning.",
+      "The raw exception and stack trace from the payments service, so the agent has maximum information.",
+      "\"Operation failed\" for unrecoverable errors and \"Please retry\" for recoverable ones."
+    ],
+    "correct": [0],
+    "explanation": "Both failures come from the same root cause: the agent cannot tell retryable from non-retryable. Structured metadata with a category and an explicit isRetryable flag lets it retry the 503 and explain the window expiry to the customer. D is directionally right but too coarse to support customer-facing explanation. C leaks internals and buries the signal."
+  },
+  {
+    "id": "s1-08", "scenario": "S1", "domain": "D2", "task": "2.2", "select": 1,
+    "text": "lookup_order returns an empty array both when the order index is unreachable and when the customer genuinely has no orders. The agent tells customers \"you have no orders on file\" during index outages. What is the correct tool-side change?",
+    "options": [
+      "Distinguish the two cases in the response: a successful query with zero matches versus an access failure carrying error metadata.",
+      "Have the tool retry the index three times with backoff and return the empty array only if all attempts fail.",
+      "Return null on access failure and an empty array on zero matches, and document the distinction in the tool description.",
+      "Add a system prompt instruction telling the agent to treat empty order lists with suspicion and ask the customer to confirm."
+    ],
+    "correct": [0],
+    "explanation": "A valid empty result and an access failure are different outcomes and must be reported differently, or the agent cannot make a correct decision. C gestures at this but encodes the distinction as an untyped sentinel rather than structured error state, which is fragile and easy for the model to misread. B hides the outage entirely. D asks the model to guess."
+  },
+  {
+    "id": "s1-09", "scenario": "S1", "domain": "D2", "task": "2.1", "select": 1,
+    "text": "Your tool descriptions clearly differentiate get_customer from lookup_order, yet the agent still calls get_customer for order questions. You notice the system prompt opens with: \"You are a customer service agent. Always start by understanding the customer.\" What is the most likely cause?",
+    "options": [
+      "The system prompt's keyword-sensitive phrasing is creating an unintended association that overrides the tool descriptions.",
+      "Tool descriptions are only consulted when the system prompt is silent about tool usage, so the prompt takes precedence by design.",
+      "get_customer appears earlier in the tools array, and models are biased toward the first tool defined.",
+      "The descriptions are correct but too long, so they are being truncated before the model sees the differentiating detail."
+    ],
+    "correct": [0],
+    "explanation": "System prompt wording affects tool selection, and keyword-sensitive instructions like \"start by understanding the customer\" can create associations strong enough to override otherwise good descriptions. Reviewing the system prompt for this interaction is part of diagnosing selection problems. B and C describe mechanics that do not exist."
+  },
+  {
+    "id": "s1-10", "scenario": "S1", "domain": "D2", "task": "2.3", "select": 1,
+    "text": "The support agent has grown from 4 tools to 18 as adjacent teams added their own. First-contact resolution has dropped and logs show the agent picking plausible-but-wrong tools for routine requests. What is the most effective response?",
+    "options": [
+      "Scope the agent to the small set of tools its role actually needs, and route the rest through separate specialized agents.",
+      "Reorder the tools array so the four highest-frequency tools appear first.",
+      "Set tool_choice: \"any\" so the model is always required to commit to a tool rather than hedging.",
+      "Add a paragraph to the system prompt listing all 18 tools with a one-line summary of each."
+    ],
+    "correct": [0],
+    "explanation": "Tool selection reliability degrades as the decision space grows; 18 tools is well past the point where an agent reliably discriminates. Restricting each agent to its role's tools is the standard remedy. C forces a tool call but does nothing to improve which one. D adds tokens without reducing the number of choices."
+  },
+  {
+    "id": "s1-11", "scenario": "S1", "domain": "D5", "task": "5.2", "select": 1,
+    "text": "A customer's second message reads: \"I don't want to keep doing this with a bot. Put me through to a person.\" The agent responds by asking two clarifying questions about the order, then offers a replacement. How should it behave?",
+    "options": [
+      "Escalate to a human immediately, since an explicit request for a person is an escalation trigger on its own.",
+      "Attempt the resolution first, since first-contact resolution is the primary metric and the request is straightforward.",
+      "Ask once whether the customer would accept an immediate replacement, and escalate only if they decline.",
+      "Run sentiment analysis on the message and escalate only if frustration exceeds the configured threshold."
+    ],
+    "correct": [0],
+    "explanation": "An explicit request for a human is honored immediately, without a preliminary investigation. Acknowledging frustration and offering to resolve is appropriate when the customer is annoyed but has not asked for a person — that is the case C describes, and it is the wrong case here. D substitutes an unreliable proxy for an unambiguous statement."
+  },
+  {
+    "id": "s1-12", "scenario": "S1", "domain": "D5", "task": "5.2", "select": 1,
+    "text": "get_customer returns three matches for \"J. Martinez\" with different account IDs. The agent picks the one with the most recent activity and proceeds to process a refund. Refunds are occasionally landing on the wrong account. What should the agent do instead?",
+    "options": [
+      "Ask the customer for an additional identifier such as an order number, email, or postal code before proceeding.",
+      "Select the match whose purchase history best fits the product the customer described.",
+      "Process the refund on the most recent account but flag the interaction for post-hoc review.",
+      "Escalate every ambiguous-identity case directly to a human agent without attempting clarification."
+    ],
+    "correct": [0],
+    "explanation": "Multiple matches call for clarification, not heuristic selection — any heuristic (B, C) is a guess with financial consequences. D is over-correction: asking for one more identifier resolves most of these cases in a single turn and preserves first-contact resolution, with escalation reserved for cases that stay ambiguous."
+  },
+  {
+    "id": "s1-13", "scenario": "S1", "domain": "D5", "task": "5.1", "select": 1,
+    "text": "In long sessions your agent summarizes earlier turns to control context growth. Support leads report the agent later quoting \"a partial refund\" when the customer was promised $47.50, and \"early next week\" when the agreed date was the 14th. What is the right fix?",
+    "options": [
+      "Extract transactional facts — amounts, dates, order numbers, statuses, commitments made — into a persistent case-facts block included in every prompt, outside the summarized history.",
+      "Increase the summarization threshold so summarization begins later in the conversation.",
+      "Instruct the summarizer to write more detailed summaries that retain all numeric values.",
+      "Switch to a model with a larger context window so summarization is never required."
+    ],
+    "correct": [0],
+    "explanation": "Progressive summarization reliably degrades exactly this class of information: numbers, dates, and stated expectations. Pulling those facts into a structured block that bypasses summarization protects them regardless of how long the session runs. B and D postpone the problem; C asks the lossy step to stop being lossy."
+  },
+  {
+    "id": "s1-14", "scenario": "S1", "domain": "D5", "task": "5.1", "select": 1,
+    "text": "Each lookup_order call returns 40+ fields including warehouse routing codes, carrier scan events, and internal fulfillment flags. For return handling the agent needs about five of them. Sessions with several order lookups are exhausting context. What is the best change?",
+    "options": [
+      "Trim tool output to the return-relevant fields before it enters the conversation history.",
+      "Summarize the accumulated order data once context passes 70% utilization.",
+      "Instruct the agent in the system prompt to ignore fields not relevant to returns.",
+      "Store full order payloads in an external cache and give the agent a tool to re-fetch specific fields on demand."
+    ],
+    "correct": [0],
+    "explanation": "Verbose tool results consume context out of all proportion to their relevance, and the cheapest intervention is to stop them entering context in the first place. B pays the cost then compresses it lossily. C does not help — irrelevant fields still occupy tokens once they are in the history. D is a reasonable pattern for genuinely large payloads but is more machinery than a field filter needs."
+  }
+]
