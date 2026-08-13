@@ -1,0 +1,206 @@
+[
+  {
+    "id": "s5-01", "scenario": "S5", "domain": "D3", "task": "3.6", "select": 1,
+    "text": "Your CI job invokes Claude Code and the step never completes; the runner eventually times out. The logs show the process alive but idle, apparently awaiting input. What is the fix?",
+    "options": [
+      "Invoke it with the -p (--print) flag so it processes the prompt, writes to stdout, and exits.",
+      "Set CLAUDE_HEADLESS=true in the job environment.",
+      "Pass --batch so the invocation is queued rather than interactive.",
+      "Redirect stdin from /dev/null so the process cannot block on input."
+    ],
+    "correct": [0],
+    "explanation": "-p (or --print) is the documented non-interactive mode: prompt in, result to stdout, exit. B and C reference flags and variables that do not exist. D is a shell workaround that does not address how the CLI expects to be invoked."
+  },
+  {
+    "id": "s5-02", "scenario": "S5", "domain": "D3", "task": "3.6", "select": 1,
+    "text": "Your CI step needs to post review findings as inline comments on specific lines. Today it emits prose that your script parses with regular expressions, and the parser breaks whenever the phrasing shifts. What is the right approach?",
+    "options": [
+      "Use --output-format json with --json-schema so the CLI emits machine-parseable findings matching your schema.",
+      "Constrain the prose format with a detailed prompt template and harden the regular expressions.",
+      "Have Claude Code write findings to a Markdown file that your script parses with a Markdown AST parser.",
+      "Post the whole prose output as a single PR comment and let reviewers locate the relevant lines."
+    ],
+    "correct": [0],
+    "explanation": "--output-format json combined with --json-schema is the mechanism for structured, machine-parseable CI output. B keeps a brittle parser at the center of the pipeline. C is a different brittle parser. D abandons the inline-comment requirement."
+  },
+  {
+    "id": "s5-03", "scenario": "S5", "domain": "D3", "task": "3.6", "select": 1,
+    "text": "The same Claude Code session generates a feature implementation and then reviews it before opening the PR. It consistently approves its own work, missing defects an independent reviewer catches. What is the correct architecture?",
+    "options": [
+      "Run the review in a separate, independent instance without the generator's reasoning context.",
+      "Add a system prompt instruction telling the session to review its own output adversarially.",
+      "Enable extended thinking on the review step so it reasons more carefully.",
+      "Have the session review the code a second time after a deliberate pause in the conversation."
+    ],
+    "correct": [0],
+    "explanation": "A session that generated code retains the reasoning that produced it and is unlikely to question its own decisions; an independent instance without that context catches subtle issues that self-review misses. B, C, and D all keep the review inside the session whose context is the problem."
+  },
+  {
+    "id": "s5-04", "scenario": "S5", "domain": "D3", "task": "3.6", "select": 1,
+    "text": "Your PR review re-runs on every push. Developers complain that already-addressed findings reappear as fresh comments on each run. What is the fix?",
+    "options": [
+      "Include prior review findings in the context and instruct Claude to report only new or still-unaddressed issues.",
+      "Deduplicate comments in your posting script by hashing the comment text before posting.",
+      "Run the review only on the first push of a PR and skip subsequent commits.",
+      "Have reviewers resolve comment threads so the API filters them from the next run automatically."
+    ],
+    "correct": [0],
+    "explanation": "Passing prior findings into context and instructing the model to report only new or unaddressed issues solves the problem at the source. B fails as soon as wording shifts slightly. C means later commits go unreviewed. D describes behavior the API does not provide on its own."
+  },
+  {
+    "id": "s5-05", "scenario": "S5", "domain": "D3", "task": "3.6", "select": 1,
+    "text": "Your nightly test-generation job produces tests that duplicate existing coverage, assert trivia, and ignore the team's fixture conventions. What is the highest-leverage change?",
+    "options": [
+      "Document testing standards, what makes a test valuable, and the available fixtures in CLAUDE.md, and pass existing test files in context.",
+      "Add a post-processing step that deletes generated tests whose assertions resemble existing ones.",
+      "Increase the temperature so generated tests explore less obvious cases.",
+      "Restrict generation to files with no existing tests at all."
+    ],
+    "correct": [0],
+    "explanation": "CLAUDE.md is the mechanism for giving CI-invoked Claude Code project context — testing standards, valuable-test criteria, fixture conventions — and supplying existing tests prevents duplicate scenarios. B is cleanup after the fact. D avoids the duplication problem by narrowing scope rather than fixing quality."
+  },
+  {
+    "id": "s5-06", "scenario": "S5", "domain": "D4", "task": "4.1", "select": 1,
+    "text": "Your review prompt says \"check that comments are accurate.\" It flags every comment that is merely terse or slightly outdated in wording, and developers now ignore the comment category entirely. What phrasing fixes this?",
+    "options": [
+      "\"Flag a comment only when the behavior it claims contradicts what the code actually does.\"",
+      "\"Be conservative when flagging comments and only report high-confidence findings.\"",
+      "\"Flag comments that are inaccurate, but limit yourself to at most three per file.\"",
+      "\"Rate each comment's accuracy from 1 to 10 and flag any scoring below 4.\""
+    ],
+    "correct": [0],
+    "explanation": "Explicit categorical criteria — contradiction between claimed and actual behavior — define precisely what qualifies, which is what reduces false positives. Instructions to \"be conservative\" or report only high-confidence findings do not improve precision. C caps volume without improving which findings survive; D substitutes an uncalibrated self-score for a criterion."
+  },
+  {
+    "id": "s5-07", "scenario": "S5", "domain": "D4", "task": "4.1", "select": 1,
+    "text": "Four review categories perform well; the naming-convention category has a false positive rate around 70% and developers have started dismissing all automated comments without reading them. You need to restore trust while you work on that prompt. What do you do?",
+    "options": [
+      "Temporarily disable the naming category in CI while you improve its criteria, leaving the four accurate categories running.",
+      "Keep all five categories but add a disclaimer that naming findings are experimental.",
+      "Keep all five and reduce overall comment volume by reporting only the top three findings per PR.",
+      "Disable all automated review until every category meets a precision target."
+    ],
+    "correct": [0],
+    "explanation": "A high false-positive category undermines confidence in the accurate ones, so it is switched off while the prompt is fixed and the trustworthy categories keep delivering value. B leaves the noise in place. C may drop accurate findings to make room. D throws away four working categories."
+  },
+  {
+    "id": "s5-08", "scenario": "S5", "domain": "D4", "task": "4.1", "select": 1,
+    "text": "Severity labels are inconsistent: the same class of unvalidated input is \"critical\" in one review and \"minor\" in another. The prompt currently defines severities as \"critical, major, minor — use your judgment.\" What is the fix?",
+    "options": [
+      "Define explicit severity criteria with concrete code examples illustrating each level.",
+      "Reduce to two severities, blocking and non-blocking, to cut the classification space.",
+      "Have a second pass re-rank all findings after the first pass produces them.",
+      "Ask the model to output a numeric risk score and derive severity from thresholds."
+    ],
+    "correct": [0],
+    "explanation": "Consistent classification comes from explicit criteria anchored to concrete code examples for each severity level. B reduces the number of inconsistent buckets without making the boundary principled. C adds a pass that inherits the same vague definitions. D relies on an uncalibrated numeric self-assessment."
+  },
+  {
+    "id": "s5-09", "scenario": "S5", "domain": "D4", "task": "4.2", "select": 1,
+    "text": "Your review output is accurate but inconsistently shaped: sometimes a paragraph, sometimes a bullet list, sometimes with a suggested fix and sometimes not. You need location, issue, severity, and suggested fix every time. Detailed format instructions have not worked. What next?",
+    "options": [
+      "Add few-shot examples demonstrating the exact output format, including the fields you require.",
+      "Restate the format instructions in both the system prompt and the user message.",
+      "Post-process the output with a formatter that reshapes whatever the model produces.",
+      "Lower max_tokens so the model has no room for discursive prose."
+    ],
+    "correct": [0],
+    "explanation": "Few-shot examples are the most effective technique for consistent formatting when detailed instructions alone have failed. B repeats what did not work. C cannot add a suggested fix the model never generated. D truncates rather than shapes."
+  },
+  {
+    "id": "s5-10", "scenario": "S5", "domain": "D4", "task": "4.2", "select": 1,
+    "text": "Your reviewer flags a deliberate team pattern — direct database access inside a specific set of migration scripts — as an architecture violation. You want it to stop flagging that pattern without becoming blind to genuine layering violations elsewhere. What works best?",
+    "options": [
+      "Provide few-shot examples contrasting the acceptable migration-script pattern with genuine layering violations, so the model generalizes the distinction.",
+      "Add a rule excluding any file under the migrations directory from architecture checks.",
+      "Add \"do not flag direct database access\" to the review prompt.",
+      "Reduce the severity of all architecture findings so they no longer block merges."
+    ],
+    "correct": [0],
+    "explanation": "Few-shot examples that distinguish acceptable patterns from genuine issues reduce false positives while letting the model generalize to novel cases. B is a blunt path exclusion that hides real violations in those files. C over-generalizes to the entire codebase. D suppresses the signal instead of improving it."
+  },
+  {
+    "id": "s5-11", "scenario": "S5", "domain": "D4", "task": "4.2", "select": 1,
+    "text": "Test-generation output is strong on happy paths but consistently misses branch-level gaps, such as an else clause with no coverage or an exception path never exercised. Instructions to \"cover edge cases\" have not helped. What is the most effective technique?",
+    "options": [
+      "Provide two to four few-shot examples showing branch-level coverage gaps being identified and the tests written for them.",
+      "Run a coverage tool first and pass the uncovered line numbers into the prompt.",
+      "Ask for twice as many tests per file so the extra volume reaches the uncovered branches.",
+      "Instruct the model to enumerate every conditional in the file before writing any tests."
+    ],
+    "correct": [0],
+    "explanation": "Few-shot examples demonstrate ambiguous-case handling — here, what a branch-level gap looks like and how to test it — in a way that generalizes to novel code. B is a strong complementary technique but supplies data rather than teaching the judgment the model is missing. C adds volume, not discrimination."
+  },
+  {
+    "id": "s5-12", "scenario": "S5", "domain": "D4", "task": "4.5", "select": 1,
+    "text": "Two Claude-powered workflows are under cost review: a pre-merge check developers wait on, and a weekly architecture audit reviewed on Monday mornings. Your manager wants both moved to the Message Batches API for the 50% saving. How do you respond?",
+    "options": [
+      "Move the weekly audit to batch; keep the pre-merge check synchronous because batch has no latency guarantee.",
+      "Move both, polling for completion, since batches usually finish much faster than the stated window.",
+      "Keep both synchronous, because batch results cannot be reliably matched back to their requests.",
+      "Move both, with a fallback to synchronous calls if a batch has not completed within ten minutes."
+    ],
+    "correct": [0],
+    "explanation": "Batch offers 50% savings with a processing window of up to 24 hours and no latency SLA — unsuitable for a blocking pre-merge check, ideal for a weekly audit. B leans on typical-case behavior for a blocking workflow. C is wrong: custom_id correlates requests and responses. D pays for both paths to solve a problem that disappears with correct workload matching."
+  },
+  {
+    "id": "s5-13", "scenario": "S5", "domain": "D4", "task": "4.5", "select": 1,
+    "text": "You batch-submitted 400 files for nightly analysis. Nine failed because they exceeded the context limit. What is the correct recovery?",
+    "options": [
+      "Identify the nine by custom_id and resubmit only those, chunked to fit within the limit.",
+      "Resubmit the full batch of 400 with chunking applied uniformly to every file.",
+      "Process the nine synchronously in the morning, since batch clearly cannot handle them.",
+      "Increase max_tokens on the nine and resubmit them unchanged."
+    ],
+    "correct": [0],
+    "explanation": "custom_id correlates batch requests with responses, so failures are identified precisely and only they are resubmitted with the modification the failure calls for — chunking, for oversized inputs. B pays for 391 successful analyses twice. D confuses output token limits with input context limits."
+  },
+  {
+    "id": "s5-14", "scenario": "S5", "domain": "D4", "task": "4.5", "select": 1,
+    "text": "Downstream consumers require analysis results within 30 hours of a document arriving. Batch processing may take up to 24 hours. How often must you submit batches to guarantee the SLA?",
+    "options": [
+      "Every 4 hours, so worst-case queue wait plus worst-case processing stays within 30 hours.",
+      "Every 24 hours, since each batch completes within the 24-hour window.",
+      "Every 30 hours, matching the SLA exactly.",
+      "Every 6 hours, giving a 24-hour buffer against processing time."
+    ],
+    "correct": [0],
+    "explanation": "A document can arrive just after a submission, so it waits a full submission interval before entering a batch, then up to 24 hours to process. With a 4-hour cadence the worst case is 4 + 24 = 28 hours, inside the SLA; a 6-hour cadence gives 30 hours exactly, leaving no margin."
+  },
+  {
+    "id": "s5-15", "scenario": "S5", "domain": "D4", "task": "4.5", "select": 1,
+    "text": "You are about to batch-process 5,000 legacy documents with a new extraction prompt you have not used at this scale. What should you do first?",
+    "options": [
+      "Refine the prompt against a small sample until first-pass success is high, then submit the full batch.",
+      "Submit all 5,000 immediately, since batch is cheap and failures can be resubmitted.",
+      "Split into fifty batches of 100 and refine the prompt between each batch.",
+      "Run all 5,000 synchronously once to establish a quality baseline, then move to batch."
+    ],
+    "correct": [0],
+    "explanation": "Refining on a sample before batching large volumes maximizes first-pass success and avoids the cost of iterative resubmission. B risks 5,000 low-quality results. C is a reasonable fallback but pays 24-hour latency fifty times over. D discards the cost saving entirely."
+  },
+  {
+    "id": "s5-16", "scenario": "S5", "domain": "D4", "task": "4.6", "select": 1,
+    "text": "A PR touches 14 files. Your single-pass review gives detailed feedback on some files and superficial comments on others, and flags a pattern in one file that it approves in another. How should you restructure it?",
+    "options": [
+      "Split into per-file passes for local issues, plus a separate integration pass examining cross-file data flow.",
+      "Run the same full-PR review three times and report only findings that appear in at least two runs.",
+      "Move to a model with a larger context window so all 14 files fit comfortably.",
+      "Require developers to split PRs into batches of no more than four files."
+    ],
+    "correct": [0],
+    "explanation": "Inconsistent depth and contradictory findings across files are attention dilution, which per-file passes plus a dedicated integration pass address directly. B suppresses genuine bugs that are only caught intermittently. C misreads an attention problem as a capacity problem. D shifts the burden to developers."
+  },
+  {
+    "id": "s5-17", "scenario": "S5", "domain": "D4", "task": "4.6", "select": 1,
+    "text": "You have limited senior-reviewer capacity and want to route only uncertain automated findings to human eyes. What should the review pass produce?",
+    "options": [
+      "Self-reported confidence alongside each finding, used to route low-confidence items to human review.",
+      "A single overall confidence score for the review as a whole.",
+      "Findings sorted by severity, with humans reviewing everything above major.",
+      "Findings with no confidence signal, since model self-assessment is never reliable."
+    ],
+    "correct": [0],
+    "explanation": "Verification passes where the model self-reports confidence per finding enable calibrated routing of limited review capacity. B is too coarse to route individual findings. C routes by impact rather than uncertainty, which is a different question. D overstates the concern — self-reported confidence is unreliable as an autonomous escalation trigger, but usable for prioritizing human attention."
+  }
+]

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F Practice</title>
+<style>
+:root{
+  --bg:#12100e; --panel:#1a1815; --panel2:#211e1a; --line:#332e28;
+  --ink:#f0ece6; --mute:#a29a8f; --faint:#6e665c;
+  --accent:#d97757; --ok:#6a9a6a; --bad:#c05f5f; --warn:#c2954a;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-size:16px;margin:26px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin:0 0 22px}
+.sub b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.hidden{display:none !important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--mute);
+  padding:6px 11px;border-radius:99px;font-size:13px;cursor:pointer;user-select:none;
+  transition:.12s}
+.chip:hover{border-color:var(--faint);color:var(--ink)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#1a1005;font-weight:600}
+.chip .n{opacity:.65;font-size:11.5px;margin-left:3px}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel2);border:0;color:var(--mute);padding:9px 16px;
+  font-size:13.5px;cursor:pointer;font-family:inherit}
+.seg button.selected{background:var(--accent);color:#1a1005;font-weight:600}
+
+button.primary{background:var(--accent);color:#1a1005;border:0;border-radius:8px;
+  padding:11px 22px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+button.primary:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);
+  border-radius:8px;padding:9px 16px;font-size:13.5px;cursor:pointer;font-family:inherit}
+button.ghost:hover{color:var(--ink);border-color:var(--faint)}
+
+.meta{color:var(--faint);font-size:12px;letter-spacing:.02em}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);
+  color:var(--mute);font-size:11px;padding:2px 8px;border-radius:5px;margin-right:5px}
+.timer{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--mute)}
+.timer.low{color:var(--bad);font-weight:600}
+
+.scen{background:var(--panel2);border-left:2px solid var(--accent);
+  padding:11px 14px;border-radius:0 8px 8px 0;margin-bottom:16px}
+.scen .t{font-size:13px;font-weight:600;margin-bottom:3px}
+.scen .b{font-size:12.5px;color:var(--mute);line-height:1.5}
+
+.qtext{font-size:16px;line-height:1.6;margin:14px 0 16px}
+.selnote{font-size:12.5px;color:var(--warn);margin-bottom:10px;font-weight:500}
+.option{border:1px solid var(--line);background:var(--panel2);border-radius:8px;
+  padding:12px 14px;margin-bottom:8px;cursor:pointer;display:flex;gap:11px;
+  align-items:flex-start;font-size:14.5px;line-height:1.5;transition:.12s}
+.option:hover{border-color:var(--faint)}
+.option .letter{flex:0 0 21px;height:21px;border:1px solid var(--faint);border-radius:5px;
+  display:grid;place-items:center;font-size:11.5px;color:var(--mute);margin-top:1px}
+.option.picked{border-color:var(--accent)}
+.option.picked .letter{background:var(--accent);border-color:var(--accent);color:#1a1005;font-weight:700}
+.option.locked{cursor:default}
+.option.correct{border-color:var(--ok);background:rgba(106,154,106,.09)}
+.option.correct .letter{background:var(--ok);border-color:var(--ok);color:#0d160d;font-weight:700}
+.option.incorrect{border-color:var(--bad);background:rgba(192,95,95,.09)}
+.option.incorrect .letter{background:var(--bad);border-color:var(--bad);color:#180c0c;font-weight:700}
+
+.explain{margin-top:14px;padding:13px 15px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.6}
+.verdict{font-weight:600;margin-bottom:6px;font-size:13.5px}
+.v-ok{color:var(--ok)} .v-bad{color:var(--bad)}
+.explain .obj{margin-top:9px;font-size:12px;color:var(--faint)}
+
+.bar{height:3px;background:var(--panel2);border-radius:2px;overflow:hidden;margin:14px 0 0}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .2s}
+
+.score{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.score small{font-size:15px;color:var(--mute);font-weight:400;letter-spacing:0}
+.dgrid{display:grid;gap:9px;margin-top:6px}
+.drow{display:grid;grid-template-columns:1fr 52px;gap:11px;align-items:center;font-size:13.5px}
+.dname{color:var(--mute)}
+.dname b{color:var(--ink);font-weight:500}
+.dbar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:5px}
+.dbar>i{display:block;height:100%;border-radius:3px}
+.dpct{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.weak{font-size:13.5px;line-height:1.7}
+.weak li{margin-bottom:3px}
+.weak code{background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:12px;color:var(--accent)}
+.note{font-size:12.5px;color:var(--faint);line-height:1.6;margin-top:12px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- SETUP -->
+<div id="setupView">
+  <h1>CCAR-F Practice</h1>
+  <p class="sub">Claude Certified Architect – Foundations · <b id="qCount"></b> items ·
+     blueprint v<span id="gv"></span></p>
+
+  <div class="card">
+    <div class="spread" style="margin-bottom:14px">
+      <div class="seg">
+        <button id="modePractice" class="selected">Practice</button>
+        <button id="modeExam">Full exam</button>
+      </div>
+      <span class="meta" id="modeHint"></span>
+    </div>
+
+    <div id="filters">
+      <h2 style="margin-top:6px">Domains</h2>
+      <div class="row" id="domainChips"></div>
+      <h2>Scenarios</h2>
+      <div class="row" id="scenarioChips"></div>
+    </div>
+
+    <div id="examBlurb" class="hidden">
+      <p class="note" style="margin-top:0">
+        4 scenarios drawn at random from 6, 60 items weighted to the published blueprint
+        (27/18/20/20/15), 120-minute countdown, no feedback until you finish.
+      </p>
+    </div>
+
+    <div class="row" style="margin-top:18px">
+      <button class="primary" id="startBtn">Start</button>
+      <button class="ghost" id="resetBtn">Clear history</button>
+    </div>
+  </div>
+
+  <div class="card" id="historyCard">
+    <h2 style="margin-top:0">Weakest objectives</h2>
+    <div id="historyBody"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quizView" class="hidden">
+  <div class="spread">
+    <span class="meta" id="progressLabel"></span>
+    <span class="timer" id="timerDisplay"></span>
+  </div>
+  <div class="bar"><i id="progressBar" style="width:0%"></i></div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="scen" id="scenBox"><div class="t" id="scenTitle"></div><div class="b" id="scenBody"></div></div>
+    <div>
+      <span class="tag" id="tagDomain"></span><span class="tag" id="tagTask"></span>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <div class="selnote hidden" id="selNote"></div>
+    <div id="qOptions"></div>
+    <div class="explain hidden" id="qExplain">
+      <div class="verdict" id="qVerdict"></div>
+      <div id="qExplainText"></div>
+      <div class="obj" id="qObj"></div>
+    </div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <button class="ghost" id="quitBtn">End session</button>
+      <div class="row">
+        <button class="ghost hidden" id="submitBtn">Submit</button>
+        <button class="primary" id="nextBtn" disabled>Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="summaryView" class="hidden">
+  <h1>Session results</h1>
+  <div class="card">
+    <div class="score" id="finalScore"></div>
+    <div class="note" id="scoreNote" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">By domain</h2>
+    <div class="dgrid" id="domainBreakdown"></div>
+    <div class="note" id="backfillNote"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Objectives to review</h2>
+    <div class="weak" id="weakList"></div>
+  </div>
+
+  <button class="primary" id="againBtn">Back to setup</button>
+</div>
+
+</div>
+
+<script>
+/* ---- injected data ---- */
+const BP = /*__BLUEPRINT__*/;
+const QUESTIONS = /*__QUESTIONS__*/;
+/* ---------------------- */
+
+const EXAM_ITEMS = BP.exam.items;
+const EXAM_SECONDS = BP.exam.minutes * 60;
+const STORE = 'ccarf-practice-v2';
+
+let history = {};
+try { history = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ history = {}; }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(history)); }catch(e){} }
+
+let mode = 'practice';
+let selDomains = new Set(Object.keys(BP.domains));
+let selScenarios = new Set(Object.keys(BP.scenarios));
+let session = [], idx = 0, picks = [], answered = false, backfilled = 0;
+let timer = null, secs = 0;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const eq = (a,b) => a.length===b.length && a.every(x=>b.includes(x));
+
+/* ---------- setup ---------- */
+$('qCount').textContent = QUESTIONS.length;
+$('gv').textContent = BP.exam.guide_version;
+
+function chipRow(host, source, selected, counter){
+  host.innerHTML = '';
+  Object.keys(source).forEach(k=>{
+    const n = QUESTIONS.filter(q=>counter(q)===k).length;
+    const el = document.createElement('div');
+    el.className = 'chip' + (selected.has(k) ? ' active' : '');
+    el.innerHTML = `${k} · ${source[k].name}<span class="n">${n}</span>`;
+    el.onclick = ()=>{
+      if(selected.size === Object.keys(source).length) { selected.clear(); selected.add(k); }
+      else if(selected.has(k)) { selected.delete(k); if(!selected.size) Object.keys(source).forEach(x=>selected.add(x)); }
+      else selected.add(k);
+      renderChips();
+    };
+    host.appendChild(el);
+  });
+}
+function renderChips(){
+  chipRow($('domainChips'), BP.domains, selDomains, q=>q.domain);
+  chipRow($('scenarioChips'), BP.scenarios, selScenarios, q=>q.scenario);
+}
+renderChips();
+
+function setMode(m){
+  mode = m;
+  $('modePractice').classList.toggle('selected', m==='practice');
+  $('modeExam').classList.toggle('selected', m==='exam');
+  $('filters').classList.toggle('hidden', m==='exam');
+  $('examBlurb').classList.toggle('hidden', m!=='exam');
+  $('modeHint').textContent = m==='practice'
+    ? 'Immediate explanations, no clock'
+    : `${EXAM_ITEMS} items · ${BP.exam.minutes} min`;
+}
+$('modePractice').onclick = ()=>setMode('practice');
+$('modeExam').onclick = ()=>setMode('exam');
+setMode('practice');
+
+/* ---------- draw ---------- */
+function domainQuota(){
+  // largest-remainder apportionment of EXAM_ITEMS across domain weights
+  const ks = Object.keys(BP.domains);
+  const raw = ks.map(k => EXAM_ITEMS * BP.domains[k].weight / 100);
+  const base = raw.map(Math.floor);
+  let rem = EXAM_ITEMS - base.reduce((a,b)=>a+b,0);
+  const order = ks.map((k,i)=>[i, raw[i]-base[i]]).sort((a,b)=>b[1]-a[1]);
+  for(let i=0;i<rem;i++) base[order[i][0]]++;
+  const out = {}; ks.forEach((k,i)=>out[k]=base[i]);
+  return out;
+}
+
+function buildExam(){
+  const scenarios = shuffle(Object.keys(BP.scenarios)).slice(0, BP.exam.scenarios_drawn);
+  const quota = domainQuota();
+  const picked = [], used = new Set();
+  backfilled = 0;
+
+  Object.keys(quota).forEach(d=>{
+    const inScen = shuffle(QUESTIONS.filter(q=>q.domain===d && scenarios.includes(q.scenario)));
+    const outScen = shuffle(QUESTIONS.filter(q=>q.domain===d && !scenarios.includes(q.scenario)));
+    // prefer objectives you've done worst on, then unseen, then the rest
+    const rank = q => { const h = history[q.id]; if(!h) return -1; return h.correct / h.seen; };
+    inScen.sort((a,b)=>rank(a)-rank(b));
+    let need = quota[d];
+    for(const q of inScen){ if(!need) break; picked.push(q); used.add(q.id); need--; }
+    for(const q of outScen){ if(!need) break; picked.push(q); used.add(q.id); need--; backfilled++; }
+  });
+  return { items: shuffle(picked), scenarios };
+}
+
+function buildPractice(){
+  const pool = QUESTIONS.filter(q=>selDomains.has(q.domain) && selScenarios.has(q.scenario));
+  return { items: shuffle(pool), scenarios: [...selScenarios] };
+}
+
+/* ---------- run ---------- */
+$('startBtn').onclick = ()=>{
+  const built = mode==='exam' ? buildExam() : buildPractice();
+  if(!built.items.length){ alert('No questions match that filter.'); return; }
+  session = built.items; idx = 0;
+  $('setupView').classList.add('hidden');
+  $('summaryView').classList.add('hidden');
+  $('quizView').classList.remove('hidden');
+
+  if(mode==='exam'){
+    secs = EXAM_SECONDS;
+    tick();
+    timer = setInterval(()=>{ secs--; tick(); if(secs<=0){ clearInterval(timer); finish(); } }, 1000);
+  } else {
+    $('timerDisplay').textContent = '';
+  }
+  render();
+};
+
+function tick(){
+  const m = Math.floor(secs/60), s = secs%60;
+  const el = $('timerDisplay');
+  el.textContent = `${m}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('low', secs < 300);
+}
+
+function render(){
+  answered = false; picks = [];
+  const q = session[idx];
+  const sc = BP.scenarios[q.scenario];
+
+  $('progressLabel').textContent = `Question ${idx+1} of ${session.length}`;
+  $('progressBar').style.width = ((idx)/session.length*100) + '%';
+  $('scenTitle').textContent = `${q.scenario} · ${sc.name}`;
+  $('scenBody').textContent = sc.blurb;
+  $('tagDomain').textContent = `${q.domain} ${BP.domains[q.domain].name}`;
+  $('tagTask').textContent = `TS ${q.task}`;
+  $('tagTask').classList.toggle('hidden', mode==='exam');
+  $('tagDomain').classList.toggle('hidden', mode==='exam');
+  $('qText').textContent = q.text;
+
+  const multi = q.select > 1;
+  $('selNote').classList.toggle('hidden', !multi);
+  if(multi) $('selNote').textContent = `Select ${q.select} responses.`;
+
+  const host = $('qOptions'); host.innerHTML = '';
+  q.options.forEach((opt,i)=>{
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.innerHTML = `<span class="letter">${'ABCD'[i]}</span><span>${opt}</span>`;
+    el.onclick = ()=>choose(i);
+    host.appendChild(el);
+  });
+
+  $('qExplain').classList.add('hidden');
+  $('submitBtn').classList.toggle('hidden', !multi);
+  $('submitBtn').disabled = true;
+  $('nextBtn').disabled = true;
+  $('nextBtn').textContent = (idx === session.length-1) ? 'Finish' : 'Next';
+}
+
+function choose(i){
+  if(answered) return;
+  const q = session[idx];
+  const els = document.querySelectorAll('#qOptions .option');
+  if(q.select === 1){ picks = [i]; commit(); return; }
+  if(picks.includes(i)) picks = picks.filter(x=>x!==i);
+  else if(picks.length < q.select) picks.push(i);
+  els.forEach((el,n)=>el.classList.toggle('picked', picks.includes(n)));
+  $('submitBtn').disabled = picks.length !== q.select;
+}
+$('submitBtn').onclick = commit;
+
+function commit(){
+  if(answered) return;
+  answered = true;
+  const q = session[idx];
+  const right = eq(picks, q.correct);
+
+  const h = history[q.id] || {seen:0, correct:0, task:q.task, domain:q.domain};
+  h.seen++; if(right) h.correct++; h.task=q.task; h.domain=q.domain;
+  history[q.id] = h; save();
+
+  q._picked = picks.slice(); q._right = right;
+
+  const els = document.querySelectorAll('#qOptions .option');
+  els.forEach((el,i)=>{
+    el.classList.add('locked'); el.classList.remove('picked');
+    if(mode==='exam'){ if(picks.includes(i)) el.classList.add('picked'); return; }
+    if(q.correct.includes(i)) el.classList.add('correct');
+    else if(picks.includes(i)) el.classList.add('incorrect');
+  });
+
+  if(mode !== 'exam'){
+    const letters = q.correct.map(i=>'ABCD'[i]).join(', ');
+    $('qVerdict').textContent = right ? 'Correct.' : `Not quite — ${letters}`;
+    $('qVerdict').className = 'verdict ' + (right ? 'v-ok' : 'v-bad');
+    $('qExplainText').textContent = q.explanation;
+    $('qObj').textContent = `Objective ${q.task} — ${BP.tasks[q.task].label}`;
+    $('qExplain').classList.remove('hidden');
+  }
+  $('submitBtn').disabled = true;
+  $('nextBtn').disabled = false;
+}
+
+$('nextBtn').onclick = ()=>{ idx++; if(idx >= session.length) finish(); else render(); };
+$('quitBtn').onclick = ()=>{ if(confirm('End this session?')) finish(); };
+
+/* ---------- results ---------- */
+function finish(){
+  if(timer){ clearInterval(timer); timer = null; }
+  $('quizView').classList.add('hidden');
+  $('summaryView').classList.remove('hidden');
+
+  const done = session.filter(q=>q._picked !== undefined);
+  const right = done.filter(q=>q._right).length;
+  const pct = done.length ? Math.round(right/done.length*100) : 0;
+
+  $('finalScore').innerHTML = `${pct}% <small>${right} of ${done.length} correct</small>`;
+  $('scoreNote').textContent = mode==='exam'
+    ? 'The real exam reports a scaled score from 100–1,000 with 720 to pass. Scaled scores are equated across forms, so raw percent is not directly convertible — treat this as a rough signal, not a predicted score.'
+    : 'Practice session — filtered pool, not blueprint-weighted.';
+
+  const dh = $('domainBreakdown'); dh.innerHTML = '';
+  Object.keys(BP.domains).forEach(d=>{
+    const set = done.filter(q=>q.domain===d);
+    if(!set.length) return;
+    const c = set.filter(q=>q._right).length;
+    const p = Math.round(c/set.length*100);
+    const color = p>=80 ? 'var(--ok)' : p>=60 ? 'var(--warn)' : 'var(--bad)';
+    const row = document.createElement('div');
+    row.className = 'drow';
+    row.innerHTML = `<div><div class="dname"><b>${d}</b> ${BP.domains[d].name}
+        <span style="color:var(--faint)">· ${set.length} items · ${BP.domains[d].weight}% of exam</span></div>
+        <div class="dbar"><i style="width:${p}%;background:${color}"></i></div></div>
+      <div class="dpct">${p}%</div>`;
+    dh.appendChild(row);
+  });
+
+  $('backfillNote').textContent = (mode==='exam' && backfilled)
+    ? `${backfilled} item${backfilled>1?'s':''} drawn from outside the 4 selected scenarios to hold the domain weights. Domain weighting determines your score, so it takes priority over scenario purity.`
+    : '';
+
+  const byTask = {};
+  done.forEach(q=>{
+    byTask[q.task] = byTask[q.task] || {n:0,c:0};
+    byTask[q.task].n++; if(q._right) byTask[q.task].c++;
+  });
+  const weak = Object.entries(byTask)
+    .filter(([,v])=>v.c < v.n)
+    .sort((a,b)=> (a[1].c/a[1].n) - (b[1].c/b[1].n));
+  $('weakList').innerHTML = weak.length
+    ? '<ul>' + weak.map(([t,v])=>
+        `<li><code>${t}</code> ${BP.tasks[t].label} — ${v.c}/${v.n}</li>`).join('') + '</ul>'
+    : '<p style="color:var(--mute);margin:0">Every objective in this session was clean.</p>';
+
+  session.forEach(q=>{ delete q._picked; delete q._right; });
+  renderHistory();
+}
+
+$('againBtn').onclick = ()=>{
+  $('summaryView').classList.add('hidden');
+  $('setupView').classList.remove('hidden');
+};
+
+/* ---------- persistent weak areas ---------- */
+function renderHistory(){
+  const agg = {};
+  Object.values(history).forEach(h=>{
+    if(!h.task) return;
+    agg[h.task] = agg[h.task] || {n:0,c:0};
+    agg[h.task].n += h.seen; agg[h.task].c += h.correct;
+  });
+  const rows = Object.entries(agg).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).slice(0,8);
+  const seenTasks = Object.keys(agg).length;
+  const untouched = Object.keys(BP.tasks).length - seenTasks;
+  $('historyBody').innerHTML = rows.length
+    ? `<div class="weak"><ul>${rows.map(([t,v])=>{
+        const p = Math.round(v.c/v.n*100);
+        return `<li><code>${t}</code> ${BP.tasks[t].label} — <b style="color:${p>=80?'var(--ok)':p>=60?'var(--warn)':'var(--bad)'}">${p}%</b> over ${v.n}</li>`;
+      }).join('')}</ul></div>
+      <p class="note">${untouched} of ${Object.keys(BP.tasks).length} objectives not yet attempted.</p>`
+    : '<p class="note" style="margin:0">No history yet. Results are stored in this browser only.</p>';
+}
+renderHistory();
+
+$('resetBtn').onclick = ()=>{
+  if(!confirm('Clear all stored results?')) return;
+  history = {}; save(); renderHistory();
+};
+</script>
+</body>
+</html>

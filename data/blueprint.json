@@ -1,0 +1,86 @@
+{
+  "exam": {
+    "code": "CCAR-F",
+    "name": "Claude Certified Architect \u2013 Foundations",
+    "guide_version": "1.0",
+    "effective": "July 2026",
+    "items": 60,
+    "minutes": 120,
+    "scenarios_drawn": 4,
+    "scenarios_total": 6,
+    "pass_scaled": 720,
+    "scale": [100, 1000],
+    "validity_months": 12
+  },
+  "domains": {
+    "D1": { "name": "Agentic Architecture & Orchestration", "weight": 27 },
+    "D2": { "name": "Tool Design & MCP Integration", "weight": 18 },
+    "D3": { "name": "Claude Code Configuration & Workflows", "weight": 20 },
+    "D4": { "name": "Prompt Engineering & Structured Output", "weight": 20 },
+    "D5": { "name": "Context Management & Reliability", "weight": 15 }
+  },
+  "scenarios": {
+    "S1": {
+      "name": "Customer Support Resolution Agent",
+      "blurb": "Agent SDK support agent over MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). Target 80%+ first-contact resolution.",
+      "domains": ["D1", "D2", "D5"]
+    },
+    "S2": {
+      "name": "Code Generation with Claude Code",
+      "blurb": "Team uses Claude Code for generation, refactoring, debugging, docs. Slash commands, CLAUDE.md, plan mode vs direct execution.",
+      "domains": ["D3", "D5", "D1"]
+    },
+    "S3": {
+      "name": "Multi-Agent Research System",
+      "blurb": "Coordinator delegates to search / document-analysis / synthesis / report subagents. Produces cited reports.",
+      "domains": ["D1", "D2", "D5"]
+    },
+    "S4": {
+      "name": "Developer Productivity with Claude",
+      "blurb": "Agent helps engineers explore unfamiliar codebases and automate repetitive tasks. Built-in tools (Read, Write, Bash, Grep, Glob) plus MCP servers.",
+      "domains": ["D2", "D3", "D1"]
+    },
+    "S5": {
+      "name": "Claude Code for Continuous Integration",
+      "blurb": "Claude Code in CI/CD: automated review, test generation, PR feedback. Actionable output, minimal false positives.",
+      "domains": ["D3", "D4"]
+    },
+    "S6": {
+      "name": "Structured Data Extraction",
+      "blurb": "Extraction from unstructured documents, JSON-schema validated, high accuracy, graceful edge-case handling.",
+      "domains": ["D4", "D5"]
+    }
+  },
+  "tasks": {
+    "1.1": { "domain": "D1", "label": "Agentic loops: stop_reason control flow" },
+    "1.2": { "domain": "D1", "label": "Coordinator\u2013subagent orchestration (hub-and-spoke)" },
+    "1.3": { "domain": "D1", "label": "Subagent invocation, context passing, spawning" },
+    "1.4": { "domain": "D1", "label": "Multi-step workflows: enforcement and handoff" },
+    "1.5": { "domain": "D1", "label": "Hooks for interception and normalization" },
+    "1.6": { "domain": "D1", "label": "Task decomposition strategies" },
+    "1.7": { "domain": "D1", "label": "Session state, resumption, forking" },
+    "2.1": { "domain": "D2", "label": "Tool interfaces: descriptions and boundaries" },
+    "2.2": { "domain": "D2", "label": "Structured error responses for MCP tools" },
+    "2.3": { "domain": "D2", "label": "Tool distribution and tool_choice" },
+    "2.4": { "domain": "D2", "label": "MCP server integration and scoping" },
+    "2.5": { "domain": "D2", "label": "Built-in tool selection (Read/Write/Edit/Bash/Grep/Glob)" },
+    "3.1": { "domain": "D3", "label": "CLAUDE.md hierarchy, scoping, modularity" },
+    "3.2": { "domain": "D3", "label": "Custom slash commands and skills" },
+    "3.3": { "domain": "D3", "label": "Path-specific rules and conditional loading" },
+    "3.4": { "domain": "D3", "label": "Plan mode vs direct execution" },
+    "3.5": { "domain": "D3", "label": "Iterative refinement techniques" },
+    "3.6": { "domain": "D3", "label": "Claude Code in CI/CD pipelines" },
+    "4.1": { "domain": "D4", "label": "Explicit criteria to reduce false positives" },
+    "4.2": { "domain": "D4", "label": "Few-shot prompting for consistency" },
+    "4.3": { "domain": "D4", "label": "Structured output via tool_use and JSON schemas" },
+    "4.4": { "domain": "D4", "label": "Validation, retry, and feedback loops" },
+    "4.5": { "domain": "D4", "label": "Batch processing strategy" },
+    "4.6": { "domain": "D4", "label": "Multi-instance and multi-pass review" },
+    "5.1": { "domain": "D5", "label": "Preserving critical info across long interactions" },
+    "5.2": { "domain": "D5", "label": "Escalation and ambiguity resolution" },
+    "5.3": { "domain": "D5", "label": "Error propagation across multi-agent systems" },
+    "5.4": { "domain": "D5", "label": "Context in large codebase exploration" },
+    "5.5": { "domain": "D5", "label": "Human review workflows and confidence calibration" },
+    "5.6": { "domain": "D5", "label": "Provenance and uncertainty in multi-source synthesis" }
+  }
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "s3-01", "scenario": "S3", "domain": "D1", "task": "1.3", "select": 1,
+    "text": "Your coordinator's AgentDefinition looks correct and its prompt clearly instructs it to delegate, but it never spawns subagents — it attempts the research itself and produces shallow output. What should you check first?",
+    "options": [
+      "That the coordinator's allowedTools includes \"Task\", the mechanism for spawning subagents.",
+      "That each subagent's description is detailed enough for the coordinator to select it.",
+      "That the coordinator's max_tokens is high enough to emit multiple Task calls in one response.",
+      "That the subagents are registered in .mcp.json so the coordinator can discover them."
+    ],
+    "correct": [0],
+    "explanation": "Subagents are spawned through the Task tool, and a coordinator without \"Task\" in allowedTools simply cannot delegate — it will do the work itself. B matters for choosing among subagents once delegation is possible. D confuses MCP server configuration with subagent definitions."
+  },
+  {
+    "id": "s3-02", "scenario": "S3", "domain": "D1", "task": "1.3", "select": 1,
+    "text": "The synthesis subagent produces reports that ignore the web search findings entirely, even though the search subagent ran successfully and the coordinator has those results in its own context. What is wrong?",
+    "options": [
+      "The findings are not being included in the synthesis subagent's prompt; subagents do not inherit the coordinator's context.",
+      "The synthesis subagent's system prompt does not grant it read access to sibling subagent outputs.",
+      "The coordinator is spawning synthesis in parallel with search rather than after it.",
+      "The synthesis subagent needs the web search tool in its allowedTools to interpret search results."
+    ],
+    "correct": [0],
+    "explanation": "Subagents run with isolated context and do not automatically inherit the coordinator's conversation history or share memory between invocations. Prior findings must be passed explicitly in the subagent's prompt. B describes a permission model that does not exist; C would be a real bug but the question states search completed first."
+  },
+  {
+    "id": "s3-03", "scenario": "S3", "domain": "D1", "task": "1.3", "select": 1,
+    "text": "Your coordinator runs search, then document analysis, then synthesis, each in its own turn. Search and document analysis are independent of one another. End-to-end latency is the top complaint. What change helps most?",
+    "options": [
+      "Emit both the search and document-analysis Task calls in a single coordinator response so they run in parallel.",
+      "Merge search and document analysis into one subagent so there is only one round trip.",
+      "Reduce each subagent's max_tokens so responses return faster.",
+      "Give the coordinator both subagents' tools so it can do their work inline without spawning."
+    ],
+    "correct": [0],
+    "explanation": "Parallel subagents are spawned by emitting multiple Task tool calls in a single coordinator response rather than across separate turns. B collapses two specializations into one over-scoped agent. D over-provisions the coordinator and abandons the pattern's benefits."
+  },
+  {
+    "id": "s3-04", "scenario": "S3", "domain": "D1", "task": "1.2", "select": 1,
+    "text": "Your coordinator prompt is a 20-step procedure: \"First call search with three queries, then call analysis on the top five results, then...\" Reports are formulaic and the system handles unusual topics poorly. What should change?",
+    "options": [
+      "Rewrite the coordinator prompt to specify research goals and quality criteria, letting subagents adapt their approach.",
+      "Expand the procedure to 40 steps with explicit branches for the topic types that currently fail.",
+      "Move the procedure from the coordinator prompt into each subagent's system prompt.",
+      "Add a pre-flight classifier that selects one of several fixed procedures based on topic type."
+    ],
+    "correct": [0],
+    "explanation": "Coordinator prompts should specify goals and quality criteria rather than step-by-step procedures, precisely so subagents can adapt to what they find. B and D add more rigid machinery to a rigidity problem. C relocates the constraint without removing it."
+  },
+  {
+    "id": "s3-05", "scenario": "S3", "domain": "D1", "task": "1.2", "select": 1,
+    "text": "Every query, however narrow, runs the full pipeline: search, document analysis, synthesis, and report generation. A single-fact lookup takes as long as a comprehensive survey. What is the right architectural change?",
+    "options": [
+      "Have the coordinator analyze query requirements and dynamically select which subagents to invoke.",
+      "Run all four subagents in parallel so total latency equals the slowest one.",
+      "Cache subagent outputs keyed by query so repeated lookups return immediately.",
+      "Introduce a fast path that bypasses the coordinator entirely for queries under a length threshold."
+    ],
+    "correct": [0],
+    "explanation": "A coordinator's job includes deciding which subagents to invoke based on query complexity, rather than always routing through the full pipeline. B ignores real dependencies — synthesis needs findings to synthesize. D bypasses the coordinator and loses the observability and error handling that routing through it provides."
+  },
+  {
+    "id": "s3-06", "scenario": "S3", "domain": "D1", "task": "1.2", "select": 1,
+    "text": "Three search subagents are assigned the same broad topic and return heavily overlapping sources. Roughly 60% of retrieved documents are duplicates across agents. What is the correct fix?",
+    "options": [
+      "Have the coordinator partition the research scope, assigning each subagent distinct subtopics or source types.",
+      "Deduplicate the aggregated results in the coordinator before passing them to synthesis.",
+      "Reduce to a single search subagent, since three are producing little more coverage than one.",
+      "Give each subagent a shared results cache it checks before issuing a query."
+    ],
+    "correct": [0],
+    "explanation": "Duplication is a decomposition problem: the coordinator should partition scope so each subagent covers distinct ground. B cleans up the waste after paying for it. C gives up the parallelism instead of using it properly. D adds coordination overhead between agents that should be communicating through the coordinator."
+  },
+  {
+    "id": "s3-07", "scenario": "S3", "domain": "D1", "task": "1.2", "select": 1,
+    "text": "Synthesis output is coherent but shallow on two of the five subtopics, because the initial search returned little on those. Currently the coordinator accepts whatever synthesis produces. What pattern addresses this?",
+    "options": [
+      "Have the coordinator evaluate synthesis output for coverage gaps, re-delegate targeted queries to search and analysis, then re-invoke synthesis until coverage is sufficient.",
+      "Have the synthesis subagent request more information directly from the search subagent when it detects a gap.",
+      "Increase the number of initial search queries so gaps are less likely to occur.",
+      "Have synthesis flag thin sections in the report so readers know which conclusions are weakly supported."
+    ],
+    "correct": [0],
+    "explanation": "Iterative refinement loops are a coordinator responsibility: evaluate the synthesis, identify gaps, re-delegate with targeted queries, re-synthesize. B routes subagent-to-subagent, breaking hub-and-spoke. C reduces the odds without handling the case. D is a useful complement — coverage annotation — but it documents the gap rather than closing it."
+  },
+  {
+    "id": "s3-08", "scenario": "S3", "domain": "D2", "task": "2.1", "select": 1,
+    "text": "You have analyze_content (\"Analyzes content and returns insights\") and analyze_document (\"Analyzes documents and returns insights\"). The agent uses them interchangeably and web results are frequently routed to the document analyzer. What is the best remedy?",
+    "options": [
+      "Rename analyze_content to something web-specific such as extract_web_results and rewrite its description around web content, eliminating the overlap.",
+      "Keep both names and add a system prompt rule stating that web results always go to analyze_content.",
+      "Merge them into one analyze tool that inspects the input and dispatches internally.",
+      "Add a required source_type enum parameter to both tools so the caller must declare intent."
+    ],
+    "correct": [0],
+    "explanation": "Near-identical names and descriptions are the cause, so removing the functional overlap by renaming and rewriting the description is the direct fix. B layers a prompt rule over an ambiguity the tool interface still contains. C is defensible in some designs but discards a useful distinction. D still leaves the model choosing between two indistinguishable tools."
+  },
+  {
+    "id": "s3-09", "scenario": "S3", "domain": "D2", "task": "2.1", "select": 1,
+    "text": "analyze_document is used for summarizing, pulling specific data points, and checking whether a claim is supported by a source. Its outputs are inconsistent because callers expect different things from it. What is the best redesign?",
+    "options": [
+      "Split it into purpose-specific tools — extract_data_points, summarize_content, verify_claim_against_source — each with its own input/output contract.",
+      "Keep one tool and add a mode parameter with three enum values.",
+      "Keep one tool and describe the three use cases in detail in its description.",
+      "Keep one tool and have the synthesis agent post-process outputs into the shape it needs."
+    ],
+    "correct": [0],
+    "explanation": "A generic tool serving three distinct purposes should be split into purpose-specific tools with defined contracts, which makes selection unambiguous and outputs predictable. B keeps one description covering three behaviors and pushes the ambiguity into a parameter. C does not change the fact that one output shape must serve three needs."
+  },
+  {
+    "id": "s3-10", "scenario": "S3", "domain": "D2", "task": "2.3", "select": 1,
+    "text": "The synthesis subagent has been given the full web search toolset so it can check facts while writing. It now spends turns running exploratory searches, drifting off-topic, and duplicating the search agent's work. Evaluation shows 85% of its verification needs are simple fact checks. What is the best design?",
+    "options": [
+      "Give synthesis a narrowly scoped verify_fact tool for simple lookups, and route complex verification through the coordinator to the search agent.",
+      "Remove all search capability from synthesis and route every verification through the coordinator.",
+      "Keep the full toolset but instruct synthesis in its system prompt to use search only for verification.",
+      "Have the search agent pre-fetch extra context around each source in anticipation of verification needs."
+    ],
+    "correct": [0],
+    "explanation": "Scoped cross-role tools serve high-frequency needs without over-provisioning: a constrained verify_fact covers the 85% case while the coordinator still handles the rest. B is correct in spirit but reintroduces round trips for the common case. C relies on prompt discipline against a toolset that invites misuse. D is speculative caching."
+  },
+  {
+    "id": "s3-11", "scenario": "S3", "domain": "D2", "task": "2.3", "select": 1,
+    "text": "The document analysis subagent has a generic fetch_url tool. It has begun pulling in blog posts, marketing pages, and one social media thread, all of which are polluting the analysis. What is the most effective change?",
+    "options": [
+      "Replace fetch_url with a constrained load_document tool that validates URLs against acceptable document sources.",
+      "Add a system prompt instruction listing domains the agent must not fetch.",
+      "Add a post-processing filter in the coordinator that discards findings from non-document sources.",
+      "Move fetch_url to the coordinator and have document analysis request fetches through it."
+    ],
+    "correct": [0],
+    "explanation": "Replacing a generic tool with a constrained alternative that enforces the boundary is the standard remedy — the tool itself should make the wrong action unavailable. B is a blocklist the model may not follow and cannot be exhaustive. C discards work already paid for. D adds a hop without changing what can be fetched."
+  },
+  {
+    "id": "s3-12", "scenario": "S3", "domain": "D5", "task": "5.3", "select": 1,
+    "text": "The document analysis subagent hits an intermittent 502 from the document store on one of eight documents. Currently it aborts and returns \"analysis failed\" to the coordinator, which abandons the whole research task. What is the right behavior?",
+    "options": [
+      "Attempt local recovery for the transient failure, and if it cannot be resolved, return the seven successful analyses plus structured context on what failed and what was attempted.",
+      "Propagate the exception immediately so the coordinator can decide whether to retry the entire subagent.",
+      "Catch the error and return the seven successful analyses as a complete result.",
+      "Retry the failing document indefinitely with exponential backoff until it succeeds."
+    ],
+    "correct": [0],
+    "explanation": "Subagents should recover locally from transient failures and propagate only what they cannot resolve, including partial results and what was attempted. C silently suppresses the error, so the coordinator believes coverage is complete. B discards seven good analyses. D can block the pipeline indefinitely."
+  },
+  {
+    "id": "s3-13", "scenario": "S3", "domain": "D5", "task": "5.6", "select": 1,
+    "text": "Two credible sources give different figures for the same market size: one says $4.2B, the other $6.8B. Your document analysis agent currently picks the higher-authority source and reports one number. What should it do instead?",
+    "options": [
+      "Return both values with their source attribution and an explicit conflict annotation, letting the coordinator decide how to reconcile before synthesis.",
+      "Report the average of the two figures with a note that sources disagree.",
+      "Report the value from the more recently published source and discard the other.",
+      "Return neither figure and flag the market-size subtopic as unresolvable."
+    ],
+    "correct": [0],
+    "explanation": "Conflicting values from credible sources are annotated with attribution and passed up, not silently resolved at the analysis layer — reconciliation is a coordinator decision. B invents a number that no source supports. C may be right but is applied as a blanket heuristic. D discards usable information."
+  },
+  {
+    "id": "s3-14", "scenario": "S3", "domain": "D5", "task": "5.6", "select": 1,
+    "text": "Final reports contain accurate claims with no traceable sources. Each subagent cites correctly in its own output, but attribution disappears once synthesis combines findings. What is the fix?",
+    "options": [
+      "Require subagents to emit structured claim-source mappings that synthesis must preserve and merge rather than re-prose.",
+      "Have the report generator re-search each claim to find a supporting source before publication.",
+      "Instruct the synthesis agent in its system prompt to always include citations.",
+      "Append every source consulted as a bibliography at the end of the report."
+    ],
+    "correct": [0],
+    "explanation": "Attribution is lost during summarization when findings are compressed without preserving claim-to-source mappings; the fix is to make those mappings structured data that downstream agents carry through. B is expensive and can attach a plausible source to a claim it did not come from. D lists sources without saying which claim came from which."
+  },
+  {
+    "id": "s3-15", "scenario": "S3", "domain": "D5", "task": "5.6", "select": 1,
+    "text": "A report presents a 2019 employment figure and a 2024 employment figure as contradictory evidence about the same trend. Both underlying analyses were correct. What structural change prevents this?",
+    "options": [
+      "Require subagents to include publication or data-collection dates in their structured outputs so synthesis can interpret values temporally.",
+      "Instruct the synthesis agent to flag any two figures that differ by more than 20% as a possible conflict.",
+      "Restrict the search agent to sources published within the last 24 months.",
+      "Have the report generator sort all findings chronologically before writing."
+    ],
+    "correct": [0],
+    "explanation": "Temporal metadata in structured subagent output is what prevents differences across time from being read as contradictions. B detects the discrepancy without explaining it. C throws away valid historical context. D orders findings but does not tell synthesis that the ordering is semantically meaningful."
+  }
+]

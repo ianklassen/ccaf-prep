@@ -1,0 +1,146 @@
+[
+  {
+    "id": "sup-01", "scenario": "S2", "domain": "D3", "task": "3.3", "select": 1,
+    "text": "Test files live beside the code they test — Button.test.tsx next to Button.tsx — so they are scattered across dozens of directories. You need one set of testing conventions applied automatically whenever any test file is edited. What is the most maintainable mechanism?",
+    "options": [
+      "A file in .claude/rules/ with YAML frontmatter specifying paths such as [\"**/*.test.tsx\"].",
+      "A CLAUDE.md in each directory that contains test files, carrying the testing conventions.",
+      "A testing section in the root CLAUDE.md, relying on the model to recognize when it applies.",
+      "A .claude/skills/ entry for test writing that developers invoke before editing tests."
+    ],
+    "correct": [0],
+    "explanation": "Glob-pattern rules in .claude/rules/ apply conventions by file type regardless of directory, which is exactly what scattered test files need. B requires a file in every directory and drifts. C depends on inference rather than matching. D requires manual invocation, so it is not automatic."
+  },
+  {
+    "id": "sup-02", "scenario": "S4", "domain": "D3", "task": "3.3", "select": 1,
+    "text": "All your Terraform lives under terraform/. You want naming and tagging conventions loaded only when those files are being edited, and never during application work. Which frontmatter do you write?",
+    "options": [
+      "paths: [\"terraform/**/*\"] in a .claude/rules/ file.",
+      "A terraform/CLAUDE.md, which is equivalent and simpler.",
+      "paths: [\"*.tf\"] in the root CLAUDE.md frontmatter.",
+      "An allowed-tools restriction on a Terraform skill, scoped to the directory."
+    ],
+    "correct": [0],
+    "explanation": "Path-scoped rules load only when matching files are edited, keeping irrelevant context and token usage out of unrelated sessions. B is a legitimate alternative when conventions map cleanly to one directory, but it is directory-bound and does not express a glob; the rules mechanism is the general answer and the one being tested here. C puts frontmatter in a file that does not use it."
+  },
+  {
+    "id": "sup-03", "scenario": "S5", "domain": "D3", "task": "3.3", "select": 1,
+    "text": "Your monorepo has conventions that apply to migration scripts wherever they appear, plus different conventions for anything under services/payments/. What is the correct combination?",
+    "options": [
+      "Two rules files: one path-scoped to a migration glob, one scoped to the payments service path.",
+      "One rules file listing both sets of conventions under separate headers.",
+      "A rules file for migrations and a directory CLAUDE.md for payments, since payments is a single subtree.",
+      "Both sets in the root CLAUDE.md, since rules files cannot express more than one pattern."
+    ],
+    "correct": [0],
+    "explanation": "Each concern gets its own path-scoped rules file so each loads only when relevant. B loads payments conventions during migration work and vice versa. C is workable but mixes two mechanisms for no benefit. D is false — you may have as many path-scoped rules files as you need."
+  },
+  {
+    "id": "sup-04", "scenario": "S5", "domain": "D1", "task": "1.6", "select": 1,
+    "text": "Your CI review currently sends all changed files to one prompt and asks for security, performance, and consistency feedback in a single pass. Reviews are uneven. Which decomposition matches this workload?",
+    "options": [
+      "Prompt chaining: analyze each file individually, then run a dedicated cross-file integration pass.",
+      "Dynamic decomposition, generating a review plan per PR based on what the diff contains.",
+      "One subagent per review aspect, each seeing the full diff, with no integration step.",
+      "A single pass on a larger-context model, with an instruction to give equal attention to every file."
+    ],
+    "correct": [0],
+    "explanation": "The review aspects are known in advance and repeat every run, which is the prompt-chaining case: fixed sequential passes plus a cross-file integration pass. B's adaptivity buys nothing when the aspects never change. C omits the integration pass. D restates the failing approach with more capacity."
+  },
+  {
+    "id": "sup-05", "scenario": "S6", "domain": "D1", "task": "1.1", "select": 1,
+    "text": "Your extraction agent uses tools to fetch reference data mid-extraction. The loop terminates as soon as the response contains any text block, so extractions that begin with a brief plan before calling a tool are cut short. What is the correct termination condition?",
+    "options": [
+      "Terminate only when stop_reason is \"end_turn\"; text blocks may accompany tool_use and are not a completion signal.",
+      "Terminate when the response contains a text block and no tool_use block.",
+      "Terminate when two consecutive iterations produce no new tool calls.",
+      "Terminate when the extraction schema has been fully populated."
+    ],
+    "correct": [0],
+    "explanation": "Checking for assistant text content as a completion indicator is a named anti-pattern — a response can contain both narration and a tool call. stop_reason is the authoritative signal. B is a partial reimplementation of what stop_reason already tells you; C and D invent heuristics on top of a reliable field."
+  },
+  {
+    "id": "sup-06", "scenario": "S6", "domain": "D1", "task": "1.4", "select": 1,
+    "text": "Extracted invoices above $50,000 must be countersigned by a finance reviewer before they enter the payables system. Prompt instructions to pause on large invoices are honored most but not all of the time. What do you implement?",
+    "options": [
+      "A programmatic gate that blocks the submit_to_payables call for amounts above the threshold and routes the record to the review queue.",
+      "A stronger system prompt rule with a worked example of a $60,000 invoice being held.",
+      "A daily reconciliation job that flags any payable above $50,000 that lacks a countersignature.",
+      "A confidence threshold that holds any extraction the model is less than 95% confident about."
+    ],
+    "correct": [0],
+    "explanation": "A control that must hold every time is implemented programmatically, not by instruction. B is the approach that already fails at a non-zero rate. C detects violations after the payment path has been entered. D routes on uncertainty, which is unrelated to the amount-based policy."
+  },
+  {
+    "id": "sup-07", "scenario": "S1", "domain": "D1", "task": "1.2", "select": 1,
+    "text": "A support request needs a billing lookup, a shipping check, and a warranty check. Currently each specialized agent calls the next directly, passing along whatever it thinks is relevant. Failures are hard to trace and one agent's malformed output silently corrupts the next. What is the correct structure?",
+    "options": [
+      "Route all inter-agent communication through the coordinator, which handles error handling, information routing, and observability.",
+      "Have each agent validate its predecessor's output against a schema before proceeding.",
+      "Have each agent write its output to a shared store that the next agent reads.",
+      "Collapse the three agents into one with all the tools, removing the handoffs."
+    ],
+    "correct": [0],
+    "explanation": "Hub-and-spoke means the coordinator manages all inter-subagent communication, which gives you one place for error handling, routing, and observability. B patches the symptom while keeping the direct-chain topology. C is still peer-to-peer with extra indirection. D over-provisions one agent and abandons specialization."
+  },
+  {
+    "id": "sup-08", "scenario": "S1", "domain": "D1", "task": "1.4", "select": 1,
+    "text": "When your agent escalates, the human agent receives only the conversation transcript and spends several minutes reconstructing what happened. What should the escalation payload contain?",
+    "options": [
+      "A structured handoff summary: customer ID, root cause analysis, amounts involved, what was attempted, and a recommended action.",
+      "The full transcript plus every raw tool result, so the human has complete information.",
+      "A one-line reason code drawn from a fixed taxonomy of escalation triggers.",
+      "The customer's own description of the problem, unedited, so the human forms an independent view."
+    ],
+    "correct": [0],
+    "explanation": "Structured handoff protocols carry customer details, root cause, and recommended action precisely so the receiving human does not have to reconstruct the case. B is what they already have and it is the problem. C is too thin to act on. D discards everything the agent learned."
+  },
+  {
+    "id": "sup-09", "scenario": "S3", "domain": "D1", "task": "1.5", "select": 1,
+    "text": "Three research tools return relevance as a 0–1 float, a 1–100 integer, and a three-value string enum respectively. The synthesis agent ranks findings inconsistently as a result. Where does the normalization belong?",
+    "options": [
+      "In a PostToolUse hook that converts all relevance values to one scale before results reach the model.",
+      "In the synthesis agent's system prompt, documenting each scale and how to compare them.",
+      "In each subagent, which should convert its own tool outputs before returning them.",
+      "In the coordinator, which should re-rank all findings itself before invoking synthesis."
+    ],
+    "correct": [0],
+    "explanation": "PostToolUse hooks intercept and normalize heterogeneous tool output before the model reasons about it, which keeps the conversion deterministic and in one place. B asks the model to do unit conversion on every comparison. C spreads the same logic across every subagent. D makes the coordinator do work that belongs at the tool boundary."
+  },
+  {
+    "id": "sup-10", "scenario": "S3", "domain": "D5", "task": "5.4", "select": 1,
+    "text": "Your research pipeline crashes four hours into a long run and loses everything. You need to be able to resume rather than restart. What design supports this?",
+    "options": [
+      "Have each agent export structured state to a known location and have the coordinator load a manifest on resume, injecting recovered state into agent prompts.",
+      "Increase checkpoint frequency by having the coordinator summarize progress into its own context every ten minutes.",
+      "Persist the coordinator's full conversation history to disk and replay it on restart.",
+      "Run each subagent in a separate process so a crash in one does not take down the others."
+    ],
+    "correct": [0],
+    "explanation": "Crash recovery uses structured state exports plus a coordinator-loaded manifest that reinjects state into agent prompts on resume. B keeps everything in volatile context. C replays a transcript rather than restoring structured state, and is expensive. D limits the blast radius but does not enable resumption."
+  },
+  {
+    "id": "sup-11", "scenario": "S2", "domain": "D3", "task": "3.5", "select": 1,
+    "text": "A code review surfaces four issues in one module. Two are independent typo-level fixes; the other two interact — changing the retry policy affects how the timeout should be configured. How should you feed these back?",
+    "options": [
+      "Send the two interacting issues together in one detailed message, and handle the two independent ones separately.",
+      "Send all four in one message so the model has full context on the module.",
+      "Send all four sequentially, one per message, to keep each iteration focused.",
+      "Send the two independent ones first to build momentum, then the interacting pair."
+    ],
+    "correct": [0],
+    "explanation": "Interacting problems are addressed together in a single detailed message so the fixes are designed against each other; independent problems can be handled sequentially. B and C each apply one strategy uniformly to a mixed set. D orders the work without matching strategy to problem type."
+  },
+  {
+    "id": "sup-12", "scenario": "S4", "domain": "D3", "task": "3.2", "select": 1,
+    "text": "You are writing a /new-endpoint skill that scaffolds files. You want it to be unable to delete or overwrite anything outside the files it creates, even if a prompt tries to push it further. Which frontmatter option enforces that?",
+    "options": [
+      "allowed-tools, restricting the skill to the specific file operations it needs.",
+      "context: fork, so any destructive action is confined to the isolated subagent.",
+      "argument-hint, so the developer must confirm the target path before the skill runs.",
+      "Placing the skill in .claude/commands/ instead, since commands cannot perform destructive operations."
+    ],
+    "correct": [0],
+    "explanation": "allowed-tools in skill frontmatter restricts tool access during execution, which is the mechanism for preventing destructive actions. context: fork isolates context, not permissions — a forked subagent can still delete files. C prompts for a parameter. D asserts a restriction that does not exist."
+  }
+]

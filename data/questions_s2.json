@@ -1,0 +1,182 @@
+[
+  {
+    "id": "s2-01", "scenario": "S2", "domain": "D3", "task": "3.1", "select": 1,
+    "text": "You documented the team's commit conventions and error-handling standards and Claude Code has followed them for months. A new engineer joins, pulls the repo, and Claude Code ignores all of it for them. Where did you put the instructions?",
+    "options": [
+      "In ~/.claude/CLAUDE.md, which is user-level and not distributed through version control.",
+      "In a directory-level CLAUDE.md that only loads when files in that directory are open.",
+      "In .claude/rules/ without frontmatter, so the rules never activate.",
+      "In the project CLAUDE.md, but the new engineer needs to run /memory once to load it."
+    ],
+    "correct": [0],
+    "explanation": "User-level configuration in ~/.claude/CLAUDE.md applies only to that user's machine and is never shared with teammates. Anything the whole team must follow belongs at project level, in the repository. D describes a step that is not required — project memory loads automatically, though /memory is the right command for diagnosing which files are in play."
+  },
+  {
+    "id": "s2-02", "scenario": "S2", "domain": "D3", "task": "3.1", "select": 1,
+    "text": "Your root CLAUDE.md has grown to roughly 900 lines covering testing, API conventions, deployment, database access, and frontend patterns. It loads on every session regardless of what anyone is working on. What is the best restructuring?",
+    "options": [
+      "Split it into topic-specific files under .claude/rules/ and keep only universally applicable standards in CLAUDE.md.",
+      "Keep the single file but reorder it so the most frequently used sections appear first.",
+      "Convert each section into a skill under .claude/skills/ so engineers load the ones they need.",
+      "Move the whole file to ~/.claude/CLAUDE.md so it loads once per user rather than once per project."
+    ],
+    "correct": [0],
+    "explanation": "A monolithic CLAUDE.md is what .claude/rules/ exists to break up — topic files like testing.md and deployment.md keep the always-loaded surface small. C is wrong because skills are invoked on demand for task-specific workflows, whereas conventions need to apply without anyone remembering to ask. D changes who gets the instructions, not how much loads."
+  },
+  {
+    "id": "s2-03", "scenario": "S2", "domain": "D3", "task": "3.1", "select": 1,
+    "text": "It is a monorepo. Each package has a maintainer who knows which of the eight shared standards documents apply to their package, and no package needs more than three. You want each package's context to include only its relevant standards. What mechanism fits?",
+    "options": [
+      "Give each package its own CLAUDE.md that uses @import to pull in only the standards files that package needs.",
+      "Concatenate all eight standards into the root CLAUDE.md and add a header per package explaining which sections apply.",
+      "Create eight skills, one per standards document, and have maintainers invoke the relevant ones at session start.",
+      "Duplicate the relevant standards text into each package's CLAUDE.md so there is no cross-file dependency."
+    ],
+    "correct": [0],
+    "explanation": "@import lets a CLAUDE.md reference external files, so each package composes exactly the standards it needs while the source of truth stays in one place. D achieves the same loading behavior but creates eight copies that will drift. B relies on the model correctly inferring which section applies."
+  },
+  {
+    "id": "s2-04", "scenario": "S2", "domain": "D3", "task": "3.2", "select": 1,
+    "text": "Two engineers report that Claude Code behaves differently for them on the same repository and the same task. Both are on the current version. What is the fastest way to diagnose this?",
+    "options": [
+      "Run /memory in each session to see which memory files are actually loaded.",
+      "Compare the git status of each engineer's working tree for uncommitted CLAUDE.md changes.",
+      "Ask each engineer to run the same prompt three times and compare outputs to isolate model variance.",
+      "Re-clone the repository in a clean directory and confirm the behavior there."
+    ],
+    "correct": [0],
+    "explanation": "/memory reports which memory files are loaded, which is exactly the question — the usual cause is a user-level CLAUDE.md that one engineer has and the other does not. B and D are reasonable follow-ups once /memory shows a discrepancy, but they are slower first moves."
+  },
+  {
+    "id": "s2-05", "scenario": "S2", "domain": "D3", "task": "3.2", "select": 1,
+    "text": "You are building a /analyze-deps skill that walks the dependency graph and prints a long inventory. It works, but afterwards the main session is clogged with hundreds of lines of traversal output and subsequent answers degrade. Which frontmatter option addresses this?",
+    "options": [
+      "context: fork, so the skill runs in an isolated subagent context and only its result returns to the main conversation.",
+      "allowed-tools, restricting the skill to read-only tools so it produces less output.",
+      "argument-hint, so the developer scopes the traversal to a subtree and the output stays small.",
+      "Moving the skill to ~/.claude/skills/ so its output is attributed to the user session rather than the project."
+    ],
+    "correct": [0],
+    "explanation": "context: fork runs the skill in an isolated subagent so verbose or exploratory output does not pollute the main session. B restricts what the skill can do, not how much it emits. C reduces output only if the developer happens to narrow the scope. D changes scoping, not context isolation."
+  },
+  {
+    "id": "s2-06", "scenario": "S2", "domain": "D3", "task": "3.2", "select": 2,
+    "text": "You maintain a shared /scaffold skill. You want your own variant that also generates Storybook stories, without changing behavior for teammates. Select TWO correct statements.",
+    "options": [
+      "Create the variant under ~/.claude/skills/ so it is not shared through version control.",
+      "Give the variant a different name so it does not shadow or collide with the shared project skill.",
+      "Edit the project skill under .claude/skills/ and guard the Storybook step behind an environment variable.",
+      "Add your variant to .claude/skills/ and document in CLAUDE.md that teammates should not invoke it."
+    ],
+    "correct": [0, 1],
+    "explanation": "Personal skill customization means a user-scoped skill in ~/.claude/skills/ with a distinct name, so teammates are unaffected and there is no ambiguity about which skill is being invoked. C and D both put personal preferences into shared, version-controlled configuration."
+  },
+  {
+    "id": "s2-07", "scenario": "S2", "domain": "D3", "task": "3.4", "select": 1,
+    "text": "A production bug has a clean stack trace pointing to one function in one file: a date comparison that fails when the field is null. The fix is a guard clause. Which approach is appropriate?",
+    "options": [
+      "Direct execution — the scope is clear, the change is single-file, and there is one obvious approach.",
+      "Plan mode, because any change touching production date handling has downstream implications worth exploring.",
+      "Plan mode for investigation, then direct execution to apply the guard clause.",
+      "Direct execution, but spawn an Explore subagent first to confirm no other call sites depend on the current behavior."
+    ],
+    "correct": [0],
+    "explanation": "Direct execution fits well-scoped changes where the problem is understood and the approach is not in question. Plan mode earns its overhead on large-scale changes, multiple valid approaches, and architectural decisions — none of which apply to a single-file null guard with a stack trace pointing at it."
+  },
+  {
+    "id": "s2-08", "scenario": "S2", "domain": "D3", "task": "3.5", "select": 1,
+    "text": "You have asked three times for a function that \"normalizes messy customer names.\" Each attempt handles a different subset: one strips titles, one fixes capitalization, one collapses whitespace. Your prose description has not changed. What will most reliably converge on what you want?",
+    "options": [
+      "Supply two or three concrete input/output pairs showing exactly what the transformation should produce.",
+      "Rewrite the description at greater length, enumerating every normalization rule in prose.",
+      "Ask for all three behaviors in separate follow-up messages, one per attempt.",
+      "Provide the function signature and type annotations so the contract is unambiguous."
+    ],
+    "correct": [0],
+    "explanation": "When prose descriptions are interpreted inconsistently, concrete input/output examples are the most effective way to communicate the intended transformation — they pin down the behavior that prose keeps leaving underdetermined. B is more of what already failed. D constrains types, not semantics."
+  },
+  {
+    "id": "s2-09", "scenario": "S2", "domain": "D3", "task": "3.5", "select": 1,
+    "text": "You need a caching layer for a subsystem you have never worked in. You can describe the requirement but you suspect there are decisions — invalidation, failure behavior, cold-start — you have not thought about. What technique surfaces those before implementation?",
+    "options": [
+      "The interview pattern: have Claude ask you questions to surface considerations you have not anticipated.",
+      "Test-driven iteration: write the test suite first and let failures drive the design.",
+      "Plan mode with an Explore subagent to inventory the subsystem before proposing a design.",
+      "Request three alternative implementations and compare their trade-offs."
+    ],
+    "correct": [0],
+    "explanation": "The interview pattern is specifically for surfacing design considerations the developer has not anticipated in an unfamiliar domain — cache invalidation and failure modes are the canonical examples. B is strong once you know what to assert. C explores the code but not the decision space you are missing."
+  },
+  {
+    "id": "s2-10", "scenario": "S2", "domain": "D1", "task": "1.7", "select": 1,
+    "text": "Yesterday you spent two hours having Claude Code map an unfamiliar payments module. Overnight another team merged a refactor touching four of the files you analyzed. You want to continue today. What is the best approach?",
+    "options": [
+      "Resume the named session and explicitly tell it which four files changed, so it re-analyzes those targets rather than everything.",
+      "Resume the named session and continue, since the analysis is broadly still valid and the model will notice discrepancies.",
+      "Start a fresh session and re-run the full two-hour exploration to guarantee accuracy.",
+      "Fork the previous session so the stale analysis is preserved as a baseline for comparison."
+    ],
+    "correct": [0],
+    "explanation": "Resumption is right when prior context is mostly valid, but the session must be told about the changes or it will keep reasoning from stale file contents. Naming the four files gives you targeted re-analysis instead of full re-exploration. B assumes the model will detect staleness it has no way to see; C discards two hours of still-good work."
+  },
+  {
+    "id": "s2-11", "scenario": "S2", "domain": "D1", "task": "1.7", "select": 1,
+    "text": "After a shared codebase analysis you want to develop two competing refactoring strategies — one extracting a service layer, one introducing a facade — and compare them without either line of reasoning contaminating the other. What mechanism fits?",
+    "options": [
+      "fork_session, creating two independent branches from the shared analysis baseline.",
+      "Two --resume calls against the same named session, run sequentially.",
+      "Two fresh sessions, each given a written summary of the analysis.",
+      "One session, instructed to keep the two strategies in clearly separated sections of its reasoning."
+    ],
+    "correct": [0],
+    "explanation": "fork_session exists for exactly this: independent branches from a shared baseline, letting you explore divergent approaches without cross-contamination and without redoing the analysis. B would have both strategies accumulate in one history. C works but throws away the detailed baseline in favor of a summary."
+  },
+  {
+    "id": "s2-12", "scenario": "S2", "domain": "D1", "task": "1.7", "select": 1,
+    "text": "You are resuming a week-old session. The tool results in its history are file reads from before a major dependency upgrade, and roughly two-thirds of what it read no longer reflects the repository. What is the more reliable move?",
+    "options": [
+      "Start a new session seeded with a structured summary of what you learned, rather than resuming on top of stale tool results.",
+      "Resume the session and instruct it to disregard any file contents older than the upgrade.",
+      "Resume the session and use /compact to clear the stale tool results from the history.",
+      "Fork the session so the stale results remain available for reference while you work in the branch."
+    ],
+    "correct": [0],
+    "explanation": "When prior tool results are substantially stale, a fresh session with an injected summary is more reliable than resuming — the stale reads stay in the resumed context and continue to influence reasoning. B asks the model to selectively distrust its own context. C reduces token usage but is not a correctness mechanism for wrong data."
+  },
+  {
+    "id": "s2-13", "scenario": "S2", "domain": "D5", "task": "5.4", "select": 1,
+    "text": "Three hours into exploring a legacy monolith, the agent begins describing \"the typical repository pattern\" instead of naming the specific classes it identified in hour one, and gives inconsistent answers to repeated questions. What is the most effective countermeasure?",
+    "options": [
+      "Have the agent maintain a scratchpad file of key findings and reference it when answering later questions.",
+      "Ask the agent to re-read the files from hour one whenever a question touches them.",
+      "Restart the session every 90 minutes to stay ahead of context degradation.",
+      "Ask the agent to state its confidence with each answer so you can discount the unreliable ones."
+    ],
+    "correct": [0],
+    "explanation": "Scratchpad files persist key findings across context boundaries, so the agent reads back its own concrete discoveries instead of reverting to generic pattern descriptions. B is expensive and reactive. C loses accumulated understanding on a fixed schedule. D detects the symptom without fixing it, and self-reported confidence is poorly calibrated."
+  },
+  {
+    "id": "s2-14", "scenario": "S2", "domain": "D5", "task": "5.4", "select": 1,
+    "text": "You are running a multi-phase codebase investigation. Phase one produced a large volume of discovery output and you are about to spawn subagents for phase two. What should you do at the boundary?",
+    "options": [
+      "Summarize phase one's key findings and inject that summary into the subagents' initial context.",
+      "Pass the full phase-one transcript to each subagent so nothing is lost.",
+      "Let each phase-two subagent rediscover what it needs, keeping the phases fully independent.",
+      "Keep phase one in the main session and have subagents query the main agent when they need context."
+    ],
+    "correct": [0],
+    "explanation": "Summarizing before spawning is the pattern: subagents do not inherit parent context automatically, so they need explicit context, and a summary gives them what matters without the verbose discovery output. B blows the budget you were trying to protect. C duplicates work and risks inconsistent findings."
+  },
+  {
+    "id": "s2-15", "scenario": "S2", "domain": "D5", "task": "5.4", "select": 1,
+    "text": "An extended exploration session has filled with verbose directory listings and file dumps. The findings so far are still valuable and you want to keep working in this session. What is the appropriate tool?",
+    "options": [
+      "/compact, to reduce context usage while continuing the session.",
+      "/memory, to reload project configuration and displace the verbose output.",
+      "--resume with a new session name, to carry forward only the useful portion.",
+      "fork_session, to branch away from the bloated history."
+    ],
+    "correct": [0],
+    "explanation": "/compact is the mechanism for reducing context usage during extended exploration when discovery output has accumulated. /memory inspects loaded memory files. Neither --resume nor fork_session filters an existing history — forking carries the same bloat into the branch."
+  }
+]
